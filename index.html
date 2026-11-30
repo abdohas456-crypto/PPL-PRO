@@ -1,0 +1,3887 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>PPL Pro — برنامجي التدريبي</title>
+
+  <!-- Android Home Screen SVG Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Cpath d='M16 25h5v14h-5zm27 0h5v14h-5zM9 28h5v8H9zm41 0h5v8h-5zM23 29.5h18v5H23z' fill='%2310b981'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            bgDeep: '#0b1120',
+            cardSurface: '#131c31',
+            cardElevated: '#1a2642',
+            accentEmerald: '#10b981',
+            accentCyan: '#06b6d4',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Mobile-first sleek dark gym theme */
+    html, body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+      font-family: 'Cairo', 'Tajawal', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Hide horizontal scrollbar on day pills */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Clean numeric inputs on mobile */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    /* Smooth bottom-sheet animation */
+    @keyframes sheetUp {
+      from { transform: translateY(28px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet-up {
+      animation: sheetUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Smooth accordion reveal */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide {
+      animation: fadeSlide 0.2s ease-out forwards;
+    }
+
+    /* Subtle anatomy glow pulse */
+    @keyframes musclePulse {
+      0%, 100% { opacity: 0.92; }
+      50% { opacity: 1; }
+    }
+    .muscle-primary-glow {
+      animation: musclePulse 2.3s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-[#0b1120] text-slate-100 min-h-screen antialiased selection:bg-emerald-500/30">
+
+  <!-- Hidden global file input for 1-tap quick Image / GIF / Short Video upload -->
+  <input
+    id="quick-media-file-input"
+    type="file"
+    accept="image/*,image/gif,video/mp4,video/webm,video/quicktime"
+    class="hidden"
+    onchange="handleQuickMediaFile(event)"
+  />
+
+  <!-- Mobile App Shell -->
+  <div id="app-shell" class="mx-auto max-w-md min-h-screen bg-[#0b1120] relative flex flex-col shadow-2xl shadow-black/90 md:border-x md:border-slate-800/80">
+
+    <!-- ===================== TOP STICKY HEADER ===================== -->
+    <header class="sticky top-0 z-30 bg-[#0b1120]/95 backdrop-blur-md border-b border-slate-800/90 px-4 pt-3 pb-3">
+      <div class="flex items-center justify-between gap-2">
+        <!-- App Brand -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-950/60 shrink-0">
+            <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h2v11h-2zm9 0h2v11h-2zM3.5 9h3v6h-3zm14 0h3v6h-3zM8.5 11h7v2h-7z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base font-black tracking-tight text-white leading-tight">PPL Pro</h1>
+            <p class="text-[11px] text-emerald-400/90 font-bold leading-tight">نظام 6 أيام • 3×10–12</p>
+          </div>
+        </div>
+
+        <!-- Session Stopwatch & Quick Rest Timer -->
+        <div class="flex items-center gap-2">
+          <button id="stopwatch-btn" onclick="toggleStopwatch()" title="مؤقت التمرينة"
+            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#131c31] border border-slate-700/80 active:scale-95 transition">
+            <span id="stopwatch-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+            <span id="stopwatch-display" class="text-xs font-bold tabular-nums text-slate-200">00:00</span>
+          </button>
+
+          <button onclick="openQuickTimerMenu()" title="مؤقت راحة سريع"
+            class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/35 text-cyan-400 flex items-center justify-center active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily Progress Bar -->
+      <div id="daily-progress-wrapper" class="mt-3">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span id="active-day-title-short" class="font-bold text-emerald-400 truncate">اليوم 1 — Push A</span>
+          <span id="progress-text" class="text-slate-300 font-semibold tabular-nums shrink-0 mr-2">0 / 18 مجموعة (0%)</span>
+        </div>
+        <div class="w-full h-2 bg-[#131c31] rounded-full overflow-hidden border border-slate-800">
+          <div id="progress-bar-fill" class="h-full bg-gradient-to-l from-emerald-400 to-cyan-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================== MAIN SCROLLABLE CONTENT ===================== -->
+    <main id="main-content" class="flex-1 px-4 pt-3 pb-44 overflow-x-hidden">
+
+      <!-- ============ TAB 1: WORKOUT VIEW (التمرين) ============ -->
+      <section id="tab-workout" class="space-y-4">
+        <!-- Day Selector Horizontal Pills -->
+        <div id="day-selector" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 -mx-4 px-4"></div>
+
+        <!-- Active Day Info Banner / Rest Day Card -->
+        <div id="day-banner" class="rounded-2xl bg-[#131c31] border border-slate-800 p-4 shadow-lg"></div>
+
+        <!-- Exercises Container -->
+        <div id="exercise-list" class="space-y-3.5"></div>
+
+        <!-- Prominent Add New Exercise Button -->
+        <div id="add-exercise-container" class="pt-1">
+          <button onclick="openExerciseFormModal(null)"
+            class="w-full py-3.5 px-4 rounded-2xl bg-[#131c31] hover:bg-[#1a2642] border-2 border-dashed border-emerald-500/45 text-emerald-400 font-extrabold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>+ إضافة تمرين جديد</span>
+          </button>
+        </div>
+
+        <!-- Finish & Save Session Button -->
+        <div id="finish-workout-container" class="pt-2 pb-4">
+          <button onclick="finishWorkoutSession()"
+            class="w-full py-4 px-6 rounded-2xl bg-gradient-to-l from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-base shadow-lg shadow-emerald-950/60 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span>إنهاء وحفظ التمرينة</span>
+          </button>
+          <p class="text-center text-[11px] text-slate-400 mt-2">
+            يحفظ أوزانك كمرجع "آخر مرة" للأسبوع القادم ويحدّث أرقامك القياسية (PRs)
+          </p>
+        </div>
+      </section>
+
+      <!-- ============ TAB 2: PROGRESS VIEW (التطور) ============ -->
+      <section id="tab-progress" class="hidden space-y-5">
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-[#131c31] border border-slate-800 rounded-2xl p-3 text-center">
+            <div class="text-[11px] text-slate-400 mb-1">إجمالي التمارين</div>
+            <div id="stat-total-workouts" class="text-xl font-black text-emerald-400 tabular-nums">0</div>
+            <div class="text-[10px] text-slate-500">حصة مكتملة</div>
+          </div>
+          <div class="bg-[#131c31] border border-slate-800 rounded-2xl p-3 text-center">
+            <div class="text-[11px] text-slate-400 mb-1">الوزن الحالي</div>
+            <div id="stat-current-weight" class="text-xl font-black text-white tabular-nums">69.0</div>
+            <div id="stat-weight-delta" class="text-[10px] text-cyan-400 font-semibold">البداية 69.0 كجم</div>
+          </div>
+          <div class="bg-[#131c31] border border-slate-800 rounded-2xl p-3 text-center">
+            <div class="text-[11px] text-slate-400 mb-1">أرقام قياسية</div>
+            <div id="stat-total-prs" class="text-xl font-black text-amber-400 tabular-nums">0</div>
+            <div class="text-[10px] text-slate-500">تمرين مسجّل</div>
+          </div>
+        </div>
+
+        <!-- Progress Sub-Tabs -->
+        <div class="grid grid-cols-3 bg-[#131c31] p-1 rounded-2xl border border-slate-800">
+          <button onclick="switchProgressSubTab('weight')" id="subtab-btn-weight"
+            class="py-2 text-xs font-bold rounded-xl transition bg-emerald-500 text-slate-950">وزن الجسم</button>
+          <button onclick="switchProgressSubTab('prs')" id="subtab-btn-prs"
+            class="py-2 text-xs font-bold rounded-xl transition text-slate-300">أعلى الأوزان</button>
+          <button onclick="switchProgressSubTab('history')" id="subtab-btn-history"
+            class="py-2 text-xs font-bold rounded-xl transition text-slate-300">السجل</button>
+        </div>
+
+        <!-- Sub-Tab 2A: Body Weight Tracker -->
+        <div id="subtab-weight" class="space-y-4">
+          <div class="bg-[#131c31] border border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs text-slate-400">بياناتك الأساسية</div>
+              <div class="text-sm font-bold text-white mt-0.5">الطول: 179 سم • العمر: 28 سنة</div>
+              <div id="bmi-badge" class="text-xs text-emerald-400 font-semibold mt-1">مؤشر الكتلة (BMI): 21.5</div>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="bg-[#131c31] border border-slate-800 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-white">منحنى زيادة الوزن (كجم)</h3>
+              <span class="text-[11px] text-cyan-400 font-semibold">المتابعة الأسبوعية</span>
+            </div>
+            <div id="weight-chart-container" class="w-full h-44 flex items-center justify-center"></div>
+          </div>
+
+          <div class="bg-[#131c31] border border-slate-800 rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-white">تسجيل قياس وزن جديد</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">الوزن (كجم)</label>
+                <input id="new-body-weight" type="number" step="0.1" inputmode="decimal" placeholder="مثال: 69.8"
+                  class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-400" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">التاريخ</label>
+                <input id="new-body-weight-date" type="date"
+                  class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-semibold text-white focus:outline-none focus:border-emerald-400" />
+              </div>
+            </div>
+            <button onclick="addBodyWeightEntry()"
+              class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm active:scale-[0.98] transition">
+              + إضافة الوزن للسجل
+            </button>
+          </div>
+
+          <div class="bg-[#131c31] border border-slate-800 rounded-2xl p-4">
+            <h3 class="text-sm font-bold text-white mb-3">سجل القياسات</h3>
+            <div id="weight-entries-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Sub-Tab 2B: Personal Records (PRs) -->
+        <div id="subtab-prs" class="hidden space-y-3">
+          <div class="bg-[#131c31] border border-slate-800 rounded-2xl p-3 flex items-center gap-2">
+            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input id="pr-search-input" type="text" oninput="renderPRs()" placeholder="ابحث باسم التمرين..."
+              class="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none" />
+          </div>
+          <div id="prs-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Sub-Tab 2C: Workout History -->
+        <div id="subtab-history" class="hidden space-y-3">
+          <div id="history-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ============ TAB 3: SETTINGS VIEW (الإعدادات) ============ -->
+      <section id="tab-settings" class="hidden space-y-4">
+        <!-- Timer & Alerts Card -->
+        <div class="bg-[#131c31] border border-slate-800 rounded-2xl p-4 space-y-4">
+          <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-emerald-400"></span>
+            إعدادات مؤقت الراحة والتنبيهات
+          </h2>
+
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold text-slate-100">تشغيل مؤقت الراحة تلقائياً</div>
+              <div class="text-xs text-slate-400">يبدأ العد التنازلي فوراً بعد إنهاء أي مجموعة (✓)</div>
+            </div>
+            <button id="toggle-auto-timer" onclick="toggleSetting('autoRestTimer')" role="switch" aria-checked="true"
+              class="w-12 h-7 rounded-full bg-emerald-500 p-1 transition-colors flex items-center shrink-0">
+              <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+            </button>
+          </div>
+
+          <hr class="border-slate-800" />
+
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold text-slate-100">صوت التنبيه عند انتهاء الراحة</div>
+              <div class="text-xs text-slate-400">نغمة تنبيه واضحة لبدء المجموعة التالية</div>
+            </div>
+            <button id="toggle-sound" onclick="toggleSetting('soundEnabled')" role="switch" aria-checked="true"
+              class="w-12 h-7 rounded-full bg-emerald-500 p-1 transition-colors flex items-center shrink-0">
+              <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+            </button>
+          </div>
+
+          <hr class="border-slate-800" />
+
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold text-slate-100">اهتزاز الهاتف (Vibration)</div>
+              <div class="text-xs text-slate-400">اهتزاز على الأندرويد فور انتهاء وقت الراحة</div>
+            </div>
+            <button id="toggle-vibration" onclick="toggleSetting('vibrationEnabled')" role="switch" aria-checked="true"
+              class="w-12 h-7 rounded-full bg-emerald-500 p-1 transition-colors flex items-center shrink-0">
+              <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+            </button>
+          </div>
+
+          <button onclick="testAlertFeedback()"
+            class="w-full py-2.5 rounded-xl bg-[#0b1120] hover:bg-slate-800 border border-slate-700 text-xs font-bold text-cyan-400 active:scale-[0.98] transition">
+            🔔 تجربة صوت واهتزاز التنبيه الآن
+          </button>
+        </div>
+
+        <!-- IndexedDB Offline Media Storage Meter -->
+        <div class="bg-[#131c31] border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-violet-400"></span>
+              تخزين الصور والـ GIF والفيديوهات (أوفلاين)
+            </h2>
+            <span class="px-2 py-0.5 rounded-md bg-violet-500/15 border border-violet-500/35 text-[10px] font-bold text-violet-300">
+              IndexedDB
+            </span>
+          </div>
+
+          <p class="text-xs text-slate-400 leading-relaxed">
+            الصور والـ GIF المتحرك والفيديوهات القصيرة اللي بترفعها من موبايلك بتتحفظ أوفلاين في قاعدة بيانات المتصفح بمساحة واسعة بدون التأثير على سرعة التطبيق.
+          </p>
+
+          <div class="rounded-xl bg-[#0b1120] border border-slate-800 p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-300 font-bold">الملفات المحفوظة محلياً:</span>
+              <span id="media-storage-summary" class="font-black text-emerald-400 tabular-nums">0 ملف • 0.00 MB</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="media-storage-bar" class="h-full bg-gradient-to-l from-violet-400 to-cyan-400 rounded-full transition-all duration-300" style="width: 2%"></div>
+            </div>
+            <div id="media-storage-breakdown" class="flex items-center justify-between text-[10px] text-slate-400">
+              <span>صور: 0 • GIF: 0 • فيديو: 0</span>
+              <span id="idb-status-badge" class="text-emerald-400 font-bold">● جاهز أوفلاين</span>
+            </div>
+          </div>
+
+          <button onclick="confirmClearCustomMedia()"
+            class="w-full py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/35 text-amber-300 text-xs font-bold active:scale-[0.98] transition">
+            🧹 مسح الوسائط المرفوعة فقط (تفريغ المساحة مع الاحتفاظ بالأوزان)
+          </button>
+        </div>
+
+        <!-- Backup & Plan Management -->
+        <div class="bg-[#131c31] border border-slate-800 rounded-2xl p-4 space-y-3">
+          <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-cyan-400"></span>
+            النسخ الاحتياطي وإدارة الجدول (JSON)
+          </h2>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            كل تمارينك المعدّلة، روابط اليوتيوب، السجلات، والأوزان محفوظة على جهازك ويمكنك تصدير نسخة احتياطية منها في أي وقت.
+          </p>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="exportBackupJSON()"
+              class="py-3 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              تصدير JSON
+            </button>
+            <button onclick="copyBackupToClipboard()"
+              class="py-3 px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/>
+              </svg>
+              نسخ البيانات
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="py-3 px-3 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-400 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+              </svg>
+              استيراد ملف JSON
+              <input id="import-file-input" type="file" accept=".json,application/json" onchange="importBackupFromFile(event)" class="hidden" />
+            </label>
+            <button onclick="openPasteImportModal()"
+              class="py-3 px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+              لصق نص JSON
+            </button>
+          </div>
+
+          <hr class="border-slate-800 my-1" />
+
+          <button onclick="confirmRestoreDefaultPlan()"
+            class="w-full py-2.5 rounded-xl bg-sky-500/10 border border-sky-500/35 text-sky-300 text-xs font-bold active:scale-[0.98] transition">
+            ↺ استعادة الجدول الافتراضي (مع الاحتفاظ بسجلاتك وأوزانك)
+          </button>
+
+          <button onclick="confirmResetAllData()"
+            class="w-full py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/35 text-rose-400 text-xs font-bold active:scale-[0.98] transition">
+            مسح كل البيانات وإعادة الضبط الكامل
+          </button>
+        </div>
+
+        <!-- Android Add-to-Home-Screen Guide -->
+        <div class="bg-[#131c31] border border-emerald-500/30 rounded-2xl p-4 space-y-3">
+          <h2 class="text-sm font-extrabold text-emerald-400 flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+            </svg>
+            تثبيت التطبيق على شاشة الأندرويد الرئيسية
+          </h2>
+          <ol class="text-xs text-slate-300 space-y-2 list-decimal list-inside leading-relaxed">
+            <li>احفظ هذا الملف باسم <span class="text-white font-bold">index.html</span> وارفعه مجاناً في ثواني على <span class="text-cyan-400 font-bold">Netlify Drop (app.netlify.com/drop)</span> لتحصل على رابط خاص بيك.</li>
+            <li>افتح الرابط على تليفونك الأندرويد من متصفح <span class="text-white font-bold">Google Chrome</span>.</li>
+            <li>اضغط على الـ <span class="text-white font-bold">3 نقاط (⋮)</span> بالأعلى ثم اختر <span class="text-emerald-400 font-bold">"الإضافة إلى الشاشة الرئيسية" (Add to Home Screen)</span>.</li>
+            <li>هيفتح معاك كأيقونة تطبيق مستقل بملء الشاشة ويحفظ كل أوزانك وصورك والـ GIFs والفيديوهات أوفلاين!</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================== FLOATING REST TIMER BAR ===================== -->
+    <div id="rest-timer-bar" class="hidden fixed bottom-[76px] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[424px] z-40 animate-sheet-up">
+      <div id="rest-timer-card" class="bg-[#131c31]/95 backdrop-blur-lg border-2 border-cyan-500/80 rounded-2xl p-3 shadow-2xl shadow-black/90">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="relative w-11 h-11 shrink-0 flex items-center justify-center">
+              <svg class="w-11 h-11 -rotate-90" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="15" fill="none" stroke="#1e293b" stroke-width="3"></circle>
+                <circle id="timer-ring-progress" cx="18" cy="18" r="15" fill="none" stroke="#06b6d4" stroke-width="3"
+                  stroke-dasharray="94.25" stroke-dashoffset="0" stroke-linecap="round" class="transition-all duration-300"></circle>
+              </svg>
+              <span id="timer-countdown-text" class="absolute text-xs font-black tabular-nums text-cyan-400">01:30</span>
+            </div>
+            <div class="min-w-0">
+              <div id="timer-label" class="text-xs font-extrabold text-cyan-400 truncate">وقت الراحة</div>
+              <div id="timer-exercise-context" class="text-[11px] text-slate-400 truncate">جاهز للمجموعة التالية</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="adjustRestTimer(-15)" class="px-2 py-1.5 rounded-lg bg-[#0b1120] border border-slate-700 text-[11px] font-bold text-slate-200 active:scale-95">-15ث</button>
+            <button onclick="adjustRestTimer(15)" class="px-2 py-1.5 rounded-lg bg-[#0b1120] border border-slate-700 text-[11px] font-bold text-slate-200 active:scale-95">+15ث</button>
+            <button id="timer-pause-btn" onclick="toggleRestTimerPause()" class="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-400 flex items-center justify-center active:scale-95">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+            </button>
+            <button onclick="dismissRestTimer()" title="تخطي الراحة" class="px-2 py-1.5 rounded-lg bg-[#0b1120] border border-slate-700 text-[11px] font-bold text-slate-300 hover:text-white active:scale-95">
+              تخطي
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-1.5 mt-2.5 pt-2 border-t border-slate-800">
+          <span class="text-[10px] text-slate-400 font-semibold">ضبط سريع:</span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="startRestTimer(45, 'راحة سريعة')" class="px-2.5 py-1 rounded-lg bg-[#0b1120] hover:bg-slate-800 text-[11px] font-bold text-slate-300 active:scale-95">45ث</button>
+            <button onclick="startRestTimer(60, 'راحة عزل')" class="px-2.5 py-1 rounded-lg bg-[#0b1120] hover:bg-slate-800 text-[11px] font-bold text-slate-300 active:scale-95">60ث</button>
+            <button onclick="startRestTimer(90, 'راحة مركب')" class="px-2.5 py-1 rounded-lg bg-[#0b1120] hover:bg-slate-800 text-[11px] font-bold text-slate-300 active:scale-95">90ث</button>
+            <button onclick="startRestTimer(120, 'راحة ثقيلة')" class="px-2.5 py-1 rounded-lg bg-[#0b1120] hover:bg-slate-800 text-[11px] font-bold text-slate-300 active:scale-95">120ث</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== STICKY BOTTOM NAVIGATION ===================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-[#0b1120]/95 backdrop-blur-lg border-t border-slate-800 px-3 py-2">
+      <div class="grid grid-cols-3 gap-1">
+        <button onclick="switchMainTab('workout')" id="nav-workout"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-400 bg-emerald-500/10 transition">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h2v11h-2zm9 0h2v11h-2zM3.5 9h3v6h-3zm14 0h3v6h-3zM8.5 11h7v2h-7z"/>
+          </svg>
+          <span class="text-[11px] font-bold">التمرين</span>
+        </button>
+
+        <button onclick="switchMainTab('progress')" id="nav-progress"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+          </svg>
+          <span class="text-[11px] font-bold">التطور</span>
+        </button>
+
+        <button onclick="switchMainTab('settings')" id="nav-settings"
+          class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span class="text-[11px] font-bold">الإعدادات</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ===================== TOAST NOTIFICATION ===================== -->
+    <div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[70] w-[calc(100%-32px)] max-w-[400px] pointer-events-none">
+      <div id="toast-content" class="bg-[#131c31] border border-emerald-500/70 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl text-center"></div>
+    </div>
+
+    <!-- ===================== IN-APP MODAL / BOTTOM SHEET ===================== -->
+    <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="handleModalOverlayClick(event)">
+      <div id="modal-box" class="w-full max-w-md bg-[#131c31] border-t sm:border border-slate-700/80 rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 shadow-2xl animate-sheet-up max-h-[92vh] overflow-y-auto">
+        <!-- Dynamically rendered modal -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===================== APPLICATION LOGIC ===================== -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. ANATOMICAL MUSCLE DEFINITIONS & DEFAULT 6-DAY PPL A/B PLAN
+     *    Every exercise strictly defaults to 3 مجموعات × 10–12 عدة
+     * ============================================================================
+     */
+    const ANATOMY_LABELS = {
+      upper_chest: 'الصدر العلوي',
+      chest: 'الصدر الأوسط/السفلي',
+      front_delts: 'الكتف الأمامي',
+      side_delts: 'الكتف الجانبي',
+      rear_delts: 'الكتف الخلفي',
+      traps: 'الترابيس',
+      triceps: 'الترايسبس',
+      lats: 'المجنص (Lats)',
+      upper_back: 'منتصف وأعلى الظهر',
+      lower_back: 'القطنية (أسفل الظهر)',
+      biceps: 'البايسبس',
+      forearms: 'الساعد',
+      abs: 'عضلات البطن',
+      obliques: 'الجوانب',
+      quads: 'أماميات الفخذ',
+      hamstrings: 'خلفيات الفخذ',
+      glutes: 'الجلوتس',
+      calves: 'السمانة'
+    };
+
+    const MUSCLE_GROUP_PRESETS = {
+      upper_chest: {
+        label: 'الصدر العلوي',
+        defaultView: 'front',
+        primary: ['upper_chest'],
+        secondary: ['front_delts', 'triceps']
+      },
+      mid_lower_chest: {
+        label: 'الصدر الأوسط/السفلي',
+        defaultView: 'front',
+        primary: ['chest'],
+        secondary: ['front_delts', 'triceps']
+      },
+      front_side_delts: {
+        label: 'الكتف الأمامي/الجانبي',
+        defaultView: 'front',
+        primary: ['front_delts', 'side_delts'],
+        secondary: ['triceps', 'traps']
+      },
+      rear_delts: {
+        label: 'الكتف الخلفي',
+        defaultView: 'back',
+        primary: ['rear_delts'],
+        secondary: ['upper_back', 'traps']
+      },
+      triceps: {
+        label: 'الترايسبس',
+        defaultView: 'back',
+        primary: ['triceps'],
+        secondary: []
+      },
+      lats: {
+        label: 'الظهر والمجنص',
+        defaultView: 'back',
+        primary: ['lats'],
+        secondary: ['upper_back', 'biceps']
+      },
+      mid_back: {
+        label: 'منتصف وسماكة الظهر',
+        defaultView: 'back',
+        primary: ['upper_back'],
+        secondary: ['lats', 'rear_delts', 'biceps']
+      },
+      lower_back: {
+        label: 'القطنية وأسفل الظهر',
+        defaultView: 'back',
+        primary: ['lower_back'],
+        secondary: ['glutes', 'hamstrings']
+      },
+      biceps_forearms: {
+        label: 'البايسبس والساعد',
+        defaultView: 'front',
+        primary: ['biceps'],
+        secondary: ['forearms']
+      },
+      quads: {
+        label: 'أماميات الرجل',
+        defaultView: 'front',
+        primary: ['quads'],
+        secondary: ['glutes']
+      },
+      hamstrings_glutes: {
+        label: 'خلفيات الرجل والجلوتس',
+        defaultView: 'back',
+        primary: ['hamstrings', 'glutes'],
+        secondary: ['lower_back']
+      },
+      calves: {
+        label: 'السمانة',
+        defaultView: 'back',
+        primary: ['calves'],
+        secondary: []
+      },
+      abs: {
+        label: 'عضلات البطن',
+        defaultView: 'front',
+        primary: ['abs'],
+        secondary: ['obliques']
+      }
+    };
+
+    const RECOVERY_CHECKLIST_ITEMS = [
+      { id: 'sleep', label: 'نوم عميق 7–8 ساعات للاستشفاء العضلي', icon: '🌙' },
+      { id: 'water', label: 'شرب 3 لتر مياه على مدار اليوم', icon: '💧' },
+      { id: 'protein', label: 'تغطية احتياج البروتين (120–140 جم)', icon: '🥩' },
+      { id: 'stretch', label: 'إطالات خفيفة أو مشي 15 دقيقة لتنشيط الدورة الدموية', icon: '🧘‍♂️' }
+    ];
+
+    function getDefaultWorkoutPlan() {
+      return [
+        {
+          id: 'day1',
+          shortTitle: 'اليوم 1',
+          pillSub: 'Push A',
+          title: 'اليوم 1 — Push A (صدر علوي وكتف)',
+          focus: 'تركيز على الصدر العلوي، الكتف الأمامي والجانبي، وتفاصيل الترايسبس',
+          estDuration: '55 – 65 دقيقة',
+          exercises: [
+            {
+              id: 'd1_e1',
+              arName: 'ضغط صدر عالي بالدامبل',
+              enName: 'Incline Dumbbell Press',
+              muscleGroup: 'upper_chest',
+              primaryMuscles: ['upper_chest'],
+              secondaryMuscles: ['front_delts', 'triceps'],
+              sets: 3,
+              reps: '10–12',
+              rest: 90,
+              img: 'https://samsfitness.com.au/wp-content/uploads/2020/06/incline-dumbbell-press-1.jpg',
+              youtubeUrl: '',
+              desc: 'اظبط الكرسي بزاوية 30 درجة، ثبّت لوح الكتف في البنش، انزل بالدامبل ببطء لحد مستوى الصدر العلوي مع كوع مائل خفيف للداخل وادفع لفوق بتحكم.'
+            },
+            {
+              id: 'd1_e2',
+              arName: 'تفتيح صدر بالجهاز',
+              enName: 'Pec Deck Fly',
+              muscleGroup: 'mid_lower_chest',
+              primaryMuscles: ['chest'],
+              secondaryMuscles: ['front_delts'],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://fitnessprogramer.com/wp-content/uploads/2021/02/Pec-Deck-Fly.gif',
+              youtubeUrl: '',
+              desc: 'اقعد وظهرك مسنود كويس، افتح ذراعك بثنية خفيفة في الكوع حتى تمدد مريح في الصدر، ثم ضم إيدك واعصر العضلة ثانية في القمة.'
+            },
+            {
+              id: 'd1_e3',
+              arName: 'ضغط كتف بالدامبل',
+              enName: 'Dumbbell Shoulder Press',
+              muscleGroup: 'front_side_delts',
+              primaryMuscles: ['front_delts', 'side_delts'],
+              secondaryMuscles: ['triceps', 'traps'],
+              sets: 3,
+              reps: '10–12',
+              rest: 90,
+              img: 'https://ca.repfitness.com/cdn/shop/articles/AB-5000-MAT-1R2A3300_0e12eedb-6363-4f4b-a1df-1a88f5702fbe.jpg?v=1750185329&width=800',
+              youtubeUrl: '',
+              desc: 'اقعد بظهر مستقيم ومسنود، ارفع الدامبل لفوق راسك بدون قفل مفصل الكوع للآخر، وانزل ببطء حتى مستوى الأذن.'
+            },
+            {
+              id: 'd1_e4',
+              arName: 'رفرفة جانبي بالدامبل',
+              enName: 'Dumbbell Lateral Raise',
+              muscleGroup: 'front_side_delts',
+              primaryMuscles: ['side_delts'],
+              secondaryMuscles: ['front_delts', 'traps'],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://ca.repfitness.com/cdn/shop/articles/Delta_Shirt.jpg?v=1767201616&width=800',
+              youtubeUrl: '',
+              desc: 'ارفع الدامبل للجنب لحد مستوى الكتف فقط مع ميلان بسيط جداً لقدام وانزل بتحكم من غير مرجحة بالجسم.'
+            },
+            {
+              id: 'd1_e5',
+              arName: 'ترايسبس بالكيبل',
+              enName: 'Cable Tricep Pushdown',
+              muscleGroup: 'triceps',
+              primaryMuscles: ['triceps'],
+              secondaryMuscles: [],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://trainingstation.co.uk/cdn/shop/articles/Tricep-pushdown-movement_ddb8dbd8-566d-4f55-99e0-36c35790234a_1224x.png?v=1739005533',
+              youtubeUrl: '',
+              desc: 'ثبّت كوعك جنب جسمك تماماً، ادفع المسطرة أو الحبل لتحت لفرد الذراع بالكامل واعصر الترايسبس واطلع ببطء.'
+            },
+            {
+              id: 'd1_e6',
+              arName: 'ترايسبس علوي بالكيبل',
+              enName: 'Overhead Tricep Extension',
+              muscleGroup: 'triceps',
+              primaryMuscles: ['triceps'],
+              secondaryMuscles: [],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://www.strengthlog.com/wp-content/uploads/2025/11/overhead-tricep-extension-lower-position.gif',
+              youtubeUrl: '',
+              desc: 'امسك الحبل وظهرك للجهاز، ثبّت كوعك جنب راسك وافرد ذراعك لقدام وفوق بالكامل لاستهداف الرأس الطويلة للترايسبس.'
+            }
+          ]
+        },
+        {
+          id: 'day2',
+          shortTitle: 'اليوم 2',
+          pillSub: 'Pull A',
+          title: 'اليوم 2 — Pull A (عرض الظهر والمجنص)',
+          focus: 'تركيز على عرض الظهر والمجنص، الكتف الخلفي، وعضلات البايسبس والساعد',
+          estDuration: '55 – 65 دقيقة',
+          exercises: [
+            {
+              id: 'd2_e1',
+              arName: 'سحب علوي واسع',
+              enName: 'Lat Pulldown',
+              muscleGroup: 'lats',
+              primaryMuscles: ['lats'],
+              secondaryMuscles: ['upper_back', 'biceps'],
+              sets: 3,
+              reps: '10–12',
+              rest: 90,
+              img: 'https://images.ctfassets.net/8urtyqugdt2l/j8TroKCQxtcHCSG7qRXQ9/f11076a19165cd299eaa3ee2609b10c6/desktop-lat-pulldown.jpg',
+              youtubeUrl: '',
+              desc: 'امسك البار بمسكة أوسع من الكتف، اسحب ناحية أعلى الصدر مع شد لوح الكتف لتحت وللداخل وارجع لفوق ببطء للإطالة.'
+            },
+            {
+              id: 'd2_e2',
+              arName: 'سحب أرضي للظهر',
+              enName: 'Seated Cable Row',
+              muscleGroup: 'mid_back',
+              primaryMuscles: ['upper_back', 'lats'],
+              secondaryMuscles: ['rear_delts', 'biceps'],
+              sets: 3,
+              reps: '10–12',
+              rest: 90,
+              img: 'https://www.g4physio.co.uk/wp-content/uploads/2016/11/Seated-Row-3.jpg',
+              youtubeUrl: '',
+              desc: 'اقعد بظهر مفرود وصدر مفتوح، اسحب المقبض ناحية أسفل البطن واضغط على لوح الكتف بدون مرجحة بالظهر.'
+            },
+            {
+              id: 'd2_e3',
+              arName: 'تجديف فردي بالدامبل',
+              enName: 'Single-Arm Dumbbell Row',
+              muscleGroup: 'lats',
+              primaryMuscles: ['lats'],
+              secondaryMuscles: ['upper_back', 'biceps'],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://www.puregym.com/media/htyfe25b/single-arm-dumbbell-row.jpg?quality=80',
+              youtubeUrl: '',
+              desc: 'اسند إيدك وركبتك على البنش وظهرك مستقيم، اسحب الدامبل ناحية وسطك مع شد المجنص وانزل للآخر للإطالة الكاملة.'
+            },
+            {
+              id: 'd2_e4',
+              arName: 'سحب للوجه بالحبل',
+              enName: 'Cable Face Pull',
+              muscleGroup: 'rear_delts',
+              primaryMuscles: ['rear_delts'],
+              secondaryMuscles: ['upper_back', 'traps'],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://cdn.jefit.com/assets/img/exercises/gifs/874.gif',
+              youtubeUrl: '',
+              desc: 'اظبط البكرة في مستوى الوجه، اسحب الحبل ناحية الجبهة مع فتح إيديك لبره ورفع الكوع لاستهداف الكتف الخلفي.'
+            },
+            {
+              id: 'd2_e5',
+              arName: 'بايسبس بالدامبل واقف',
+              enName: 'Dumbbell Bicep Curl',
+              muscleGroup: 'biceps_forearms',
+              primaryMuscles: ['biceps'],
+              secondaryMuscles: ['forearms'],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://fitnessvolt.com/wp-content/uploads/2019/04/dumbbell-curl.jpg.webp',
+              youtubeUrl: '',
+              desc: 'ثبّت كوعك جنب جسمك، ارفع الدامبل لفوق مع لف كف الإيد للداخل وانزل ببطء في 3 ثواني.'
+            },
+            {
+              id: 'd2_e6',
+              arName: 'هامر كيرل بالدامبل',
+              enName: 'Dumbbell Hammer Curl',
+              muscleGroup: 'biceps_forearms',
+              primaryMuscles: ['biceps', 'forearms'],
+              secondaryMuscles: [],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://julielohre.com/wp-content/uploads/2018/07/How-to-do-Hammer-Curls.jpg',
+              youtubeUrl: '',
+              desc: 'امسك الدامبل بمسكة الشاكوش وكف إيدك باصص لجسمك، ارفع بتحكم مع تثبيت الكوع لتركيز قوي على الساعد وجانب الباي.'
+            }
+          ]
+        },
+        {
+          id: 'day3',
+          shortTitle: 'اليوم 3',
+          pillSub: 'Legs A',
+          title: 'اليوم 3 — Legs A (أماميات الرجل)',
+          focus: 'تركيز أساسي على أماميات الفخذ مع خلفيات وجلوتس وسمانة واقف',
+          estDuration: '55 – 65 دقيقة',
+          exercises: [
+            {
+              id: 'd3_e1',
+              arName: 'دفع رجل بالجهاز',
+              enName: 'Leg Press',
+              muscleGroup: 'quads',
+              primaryMuscles: ['quads'],
+              secondaryMuscles: ['glutes', 'hamstrings'],
+              sets: 3,
+              reps: '10–12',
+              rest: 90,
+              img: 'https://truefitness.com/wp-content/uploads/2025/05/SPL-0300-35-A-Hunter-Green.png',
+              youtubeUrl: '',
+              desc: 'حط رجلك في منتصف البلاتفورم بعرض الكتف، انزل بزاوية 90 درجة مع ثبات أسفل الظهر على الكرسي وادفع بدون قفل الركبة.'
+            },
+            {
+              id: 'd3_e2',
+              arName: 'ديدليفت روماني بالدامبل',
+              enName: 'Romanian Deadlift',
+              muscleGroup: 'hamstrings_glutes',
+              primaryMuscles: ['hamstrings', 'glutes'],
+              secondaryMuscles: ['lower_back'],
+              sets: 3,
+              reps: '10–12',
+              rest: 90,
+              img: 'https://images.ctfassets.net/0k812o62ndtw/5mIDEZdbeRSEGPmcQcZ1AP/d04f57e8592b240fe72cffe232d9cf87/2024.08.27_SWEAT_POWERADE26826-1024x683-27c3a53.jpg?w=800&q=85',
+              youtubeUrl: '',
+              desc: 'اثني ركبتك ثنية خفيفة وثابتة، ارجع بالحوض لورا وظهرك مفرود والدامبل قريب من رجلك لحد شد الخلفية واطلع بعصر الجلوتس.'
+            },
+            {
+              id: 'd3_e3',
+              arName: 'طعن بالدامبل',
+              enName: 'Dumbbell Walking Lunges',
+              muscleGroup: 'quads',
+              primaryMuscles: ['quads', 'glutes'],
+              secondaryMuscles: ['hamstrings'],
+              sets: 3,
+              reps: '10–12',
+              rest: 90,
+              img: 'https://i0.wp.com/www.strengthlog.com/wp-content/uploads/2025/06/walking-dumbbell-lunges.gif?resize=700%2C700&ssl=1',
+              youtubeUrl: '',
+              desc: 'خد خطوة متوسطة لقدام وانزل بركبتك الخلفية قريب من الأرض وجذعك مستقيم، وادفع بكعب الرجل الأمامية.'
+            },
+            {
+              id: 'd3_e4',
+              arName: 'رفرفة أمامي للرجل',
+              enName: 'Leg Extension',
+              muscleGroup: 'quads',
+              primaryMuscles: ['quads'],
+              secondaryMuscles: [],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://truefitness.com/wp-content/uploads/2024/07/HERO-85.png',
+              youtubeUrl: '',
+              desc: 'اقعد بظهر مسنود، افرد رجلك لفوق بالكامل واثبت ثانية في القمة لعصر العضلة الأمامية وانزل ببطء.'
+            },
+            {
+              id: 'd3_e5',
+              arName: 'رفرفة خلفي للرجل',
+              enName: 'Lying Leg Curl',
+              muscleGroup: 'hamstrings_glutes',
+              primaryMuscles: ['hamstrings'],
+              secondaryMuscles: ['calves'],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://www.prowolf.in/cdn/shop/articles/5-reasons-why-you-should-use-the-leg-extension-leg-curl-machine-236554_2a4a4bb8-44d7-4138-8ec0-9144779278ac.jpg?v=1790063053',
+              youtubeUrl: '',
+              desc: 'نام على الجهاز وثبّت حوضك لازق في البنش طول الحركة، اسحب المخدة للخلف بأقصى مدى وانزل بتحكم.'
+            },
+            {
+              id: 'd3_e6',
+              arName: 'سمانة واقف',
+              enName: 'Standing Calf Raise',
+              muscleGroup: 'calves',
+              primaryMuscles: ['calves'],
+              secondaryMuscles: [],
+              sets: 3,
+              reps: '10–12',
+              rest: 45,
+              img: 'https://trainingstation.co.uk/cdn/shop/articles/standing-calf-raises_eaa81211-4f0c-41bd-8e60-09268e568799_1141x.png?v=1751029336',
+              youtubeUrl: '',
+              desc: 'اقف بمشط رجلك على الحافة، انزل بكعبك لتحت للآخر واطلع لأعلى ارتفاع مع ثبات ثانية في كل عدة.'
+            }
+          ]
+        },
+        {
+          id: 'day4',
+          shortTitle: 'اليوم 4',
+          pillSub: 'Push B',
+          title: 'اليوم 4 — Push B (صدر أوسط وسفلي)',
+          focus: 'تركيز على البنش المستوي، الصدر السفلي، الكتف بالكيبل والجهاز، وتراي الحبل',
+          estDuration: '55 – 65 دقيقة',
+          exercises: [
+            {
+              id: 'd4_e1',
+              arName: 'بنش برس مستوي بالبار',
+              enName: 'Barbell Bench Press',
+              muscleGroup: 'mid_lower_chest',
+              primaryMuscles: ['chest'],
+              secondaryMuscles: ['front_delts', 'triceps'],
+              sets: 3,
+              reps: '10–12',
+              rest: 120,
+              img: 'https://cdn.muscleandstrength.com/sites/default/files/barbell-bench-press_0.jpg',
+              youtubeUrl: '',
+              desc: 'نام على البنش المستوي وثبّت رجلك بالأرض، انزل بالبار ببطء لمنتصف الصدر بزاوية كوع مائلة خفيفة وادفع بقوة.'
+            },
+            {
+              id: 'd4_e2',
+              arName: 'تفتيح كيبل من فوق لتحت',
+              enName: 'High-to-Low Cable Fly',
+              muscleGroup: 'mid_lower_chest',
+              primaryMuscles: ['chest'],
+              secondaryMuscles: ['front_delts'],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://cdn.muscleandstrength.com/sites/default/files/standing-cable-fly1.jpg',
+              youtubeUrl: '',
+              desc: 'ارفع البكرتين لأعلى نقطة، خد خطوة لقدام واسحب لتحت وللداخل قدام أسفل البطن واعصر الصدر السفلي.'
+            },
+            {
+              id: 'd4_e3',
+              arName: 'متوازي للصدر والتراي',
+              enName: 'Parallel Bar Dips',
+              muscleGroup: 'mid_lower_chest',
+              primaryMuscles: ['chest', 'triceps'],
+              secondaryMuscles: ['front_delts'],
+              sets: 3,
+              reps: '10–12',
+              rest: 90,
+              img: 'https://cdn.squats.in/kc_articles/1ae01731a1f8b5ddd1e88a5ff9582b6f.jpeg',
+              youtubeUrl: '',
+              desc: 'ميل بجسمك لقدام شوية أثناء النزول حتى زاوية 90 درجة في الكوع وادفع لفوق للتركيز على الصدر السفلي والتراي.'
+            },
+            {
+              id: 'd4_e4',
+              arName: 'رفرفة جانبي بالكيبل',
+              enName: 'Cable Lateral Raise',
+              muscleGroup: 'front_side_delts',
+              primaryMuscles: ['side_delts'],
+              secondaryMuscles: ['front_delts'],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://ca.repfitness.com/cdn/shop/articles/Delta_Shirt.jpg?v=1767201616&width=800',
+              youtubeUrl: '',
+              desc: 'خلي البكرة في أسفل نقطة واسحب للجنب بيد واحدة لمستوى الكتف بتوتر مستمر على الكتف الجانبي.'
+            },
+            {
+              id: 'd4_e5',
+              arName: 'ضغط كتف بالجهاز',
+              enName: 'Machine Shoulder Press',
+              muscleGroup: 'front_side_delts',
+              primaryMuscles: ['front_delts', 'side_delts'],
+              secondaryMuscles: ['triceps'],
+              sets: 3,
+              reps: '10–12',
+              rest: 90,
+              img: 'https://ca.repfitness.com/cdn/shop/articles/AB-5000-MAT-1R2A3300_0e12eedb-6363-4f4b-a1df-1a88f5702fbe.jpg?v=1750185329&width=800',
+              youtubeUrl: '',
+              desc: 'اظبط الكرسي بحيث المقابض في مستوى الكتف، ادفع لفوق بتحكم وانزل ببطء بدون قفل الكوع.'
+            },
+            {
+              id: 'd4_e6',
+              arName: 'ترايسبس بالحبل',
+              enName: 'Rope Tricep Pushdown',
+              muscleGroup: 'triceps',
+              primaryMuscles: ['triceps'],
+              secondaryMuscles: [],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://trainingstation.co.uk/cdn/shop/articles/Tricep-pushdown-movement_ddb8dbd8-566d-4f55-99e0-36c35790234a_1224x.png?v=1739005533',
+              youtubeUrl: '',
+              desc: 'ثبّت كوعك جنب جسمك، اسحب الحبل لتحت وافتح طرفي الحبل لبره في نهاية الحركة لعصر الترايسبس.'
+            }
+          ]
+        },
+        {
+          id: 'day5',
+          shortTitle: 'اليوم 5',
+          pillSub: 'Pull B',
+          title: 'اليوم 5 — Pull B (سماكة الظهر والقطنية)',
+          focus: 'تركيز على سماكة منتصف الظهر، القطنية، الكتف الخلفي، وزوايا باي مختلفة',
+          estDuration: '55 – 65 دقيقة',
+          exercises: [
+            {
+              id: 'd5_e1',
+              arName: 'تجديف T-Bar',
+              enName: 'T-Bar Row',
+              muscleGroup: 'mid_back',
+              primaryMuscles: ['upper_back'],
+              secondaryMuscles: ['lats', 'rear_delts', 'biceps'],
+              sets: 3,
+              reps: '10–12',
+              rest: 90,
+              img: 'https://motionsports.de/cdn/shop/articles/T-Bar_Rudern_988b35b9-c272-4d9f-9036-05169a953a7e.jpg?v=1753116266',
+              youtubeUrl: '',
+              desc: 'اسند صدرك أو اثبت بظهر مفرود، اسحب الوزن ناحية منتصف البطن واضغط على لوح الكتف لبناء سماكة قوية للظهر.'
+            },
+            {
+              id: 'd5_e2',
+              arName: 'سحب علوي مسكة ضيقة',
+              enName: 'Close-Grip Lat Pulldown',
+              muscleGroup: 'lats',
+              primaryMuscles: ['lats'],
+              secondaryMuscles: ['upper_back', 'biceps'],
+              sets: 3,
+              reps: '10–12',
+              rest: 90,
+              img: 'https://images.ctfassets.net/8urtyqugdt2l/j8TroKCQxtcHCSG7qRXQ9/f11076a19165cd299eaa3ee2609b10c6/desktop-lat-pulldown.jpg',
+              youtubeUrl: '',
+              desc: 'استخدم مقبض الـ V الضيق واسحب ناحية الصدر مع إبقاء كوعك قريب من جسمك لاستهداف أسفل المجنص.'
+            },
+            {
+              id: 'd5_e3',
+              arName: 'قطنية على الجهاز',
+              enName: 'Back Hyperextension',
+              muscleGroup: 'lower_back',
+              primaryMuscles: ['lower_back'],
+              secondaryMuscles: ['glutes', 'hamstrings'],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://cdn.muscleandstrength.com/sites/default/files/hyperextensions.jpg',
+              youtubeUrl: '',
+              desc: 'اظبط المخدة تحت عضمة الحوض، انزل بظهر مستقيم واطلع لحد ما جسمك يبقى على خط مستقيم بدون ثني مبالغ لورا.'
+            },
+            {
+              id: 'd5_e4',
+              arName: 'تفتيح خلفي على جهاز الفراشة',
+              enName: 'Reverse Pec Deck',
+              muscleGroup: 'rear_delts',
+              primaryMuscles: ['rear_delts'],
+              secondaryMuscles: ['upper_back', 'traps'],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://cdn.jefit.com/assets/img/exercises/gifs/874.gif',
+              youtubeUrl: '',
+              desc: 'اقعد ووشك للجهاز، افتح ذراعك للخلف في مستوى الكتف بعصر واضح للكتف الخلفي وأعلى الظهر.'
+            },
+            {
+              id: 'd5_e5',
+              arName: 'بايسبس على الارتكاز',
+              enName: 'Preacher Curl',
+              muscleGroup: 'biceps_forearms',
+              primaryMuscles: ['biceps'],
+              secondaryMuscles: ['forearms'],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://cdn.mos.cms.futurecdn.net/Wqqzd7nETz5tucNVGXXBUW.jpg',
+              youtubeUrl: '',
+              desc: 'ثبّت ذراعك على مخدة الارتكاز لمنع أي مرجحة، ارفع البار الزجزاج واعصر البايسبس وانزل ببطء.'
+            },
+            {
+              id: 'd5_e6',
+              arName: 'بايسبس بالكيبل',
+              enName: 'Cable Bicep Curl',
+              muscleGroup: 'biceps_forearms',
+              primaryMuscles: ['biceps'],
+              secondaryMuscles: ['forearms'],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://fitnessvolt.com/wp-content/uploads/2019/04/dumbbell-curl.jpg.webp',
+              youtubeUrl: '',
+              desc: 'اقف قدام البكرة السفلية وثبّت كوعك جنب جسمك، اسحب البار أو الحبل لفوق بتوتر مستمر طول الحركة.'
+            }
+          ]
+        },
+        {
+          id: 'day6',
+          shortTitle: 'اليوم 6',
+          pillSub: 'Legs B',
+          title: 'اليوم 6 — Legs B (سكوات وخلفيات)',
+          focus: 'تركيز على السكوات بالبار، الجلوتس، خلفيات الرجل، السمانة الجالس والبطن',
+          estDuration: '55 – 65 دقيقة',
+          exercises: [
+            {
+              id: 'd6_e1',
+              arName: 'سكوات بالبار',
+              enName: 'Barbell Back Squat',
+              muscleGroup: 'quads',
+              primaryMuscles: ['quads', 'glutes'],
+              secondaryMuscles: ['hamstrings', 'lower_back'],
+              sets: 3,
+              reps: '10–12',
+              rest: 120,
+              img: 'https://www.puregym.com/media/srmb2b5w/barbell-back-squat.jpg?quality=80',
+              youtubeUrl: '',
+              desc: 'ثبّت البار على أعلى الظهر، انزل بالحوض لورا وتحت لحد موازاة الأرض بظهر مفرود واطلع بدفع قوي من منتصف القدم.'
+            },
+            {
+              id: 'd6_e2',
+              arName: 'سكوات بلغاري بالدامبل',
+              enName: 'Bulgarian Split Squat',
+              muscleGroup: 'hamstrings_glutes',
+              primaryMuscles: ['quads', 'glutes'],
+              secondaryMuscles: ['hamstrings'],
+              sets: 3,
+              reps: '10–12',
+              rest: 90,
+              img: 'https://www.gymshark.com/_next/image?url=https%3A%2F%2Fimages.ctfassets.net%2F8urtyqugdt2l%2F3oIGFmfVB3rDEw6JHaONKL%2F24094350711db6c12fc6ee0b0c7fb5ce%2Fmobile-bulgarian-split-squats.jpg&w=800&q=85',
+              youtubeUrl: '',
+              desc: 'حط مشط رجلك الخلفية على البنش وانزل بركبتك ناحية الأرض مع ميلان خفيف لقدام لتشغيل الجلوتس والفخذ بقوة.'
+            },
+            {
+              id: 'd6_e3',
+              arName: 'رفرفة خلفي',
+              enName: 'Seated/Lying Leg Curl',
+              muscleGroup: 'hamstrings_glutes',
+              primaryMuscles: ['hamstrings'],
+              secondaryMuscles: ['calves'],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://www.prowolf.in/cdn/shop/articles/5-reasons-why-you-should-use-the-leg-extension-leg-curl-machine-236554_2a4a4bb8-44d7-4138-8ec0-9144779278ac.jpg?v=1790063053',
+              youtubeUrl: '',
+              desc: 'ثبّت جسمك واسحب المخدة للخلف بأقصى مدى حركي وانزل بتحكم كامل.'
+            },
+            {
+              id: 'd6_e4',
+              arName: 'رفرفة أمامي للرجل',
+              enName: 'Leg Extension',
+              muscleGroup: 'quads',
+              primaryMuscles: ['quads'],
+              secondaryMuscles: [],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://truefitness.com/wp-content/uploads/2024/07/HERO-85.png',
+              youtubeUrl: '',
+              desc: 'افرد رجلك بالكامل واثبت ثانية فوق لعصر العضلة الأمامية وانزل ببطء.'
+            },
+            {
+              id: 'd6_e5',
+              arName: 'سمانة جالس',
+              enName: 'Seated Calf Raise',
+              muscleGroup: 'calves',
+              primaryMuscles: ['calves'],
+              secondaryMuscles: [],
+              sets: 3,
+              reps: '10–12',
+              rest: 45,
+              img: 'https://www.puregym.com/media/un3nhxfs/seated-calf-raise.jpg?quality=80',
+              youtubeUrl: '',
+              desc: 'انزل بكعبك للآخر واطلع بأقصى مدى حركي واثبت ثانية فوق لاستهداف عضلة السمانة العميقة.'
+            },
+            {
+              id: 'd6_e6',
+              arName: 'بطن بالكيبل',
+              enName: 'Cable Crunch',
+              muscleGroup: 'abs',
+              primaryMuscles: ['abs'],
+              secondaryMuscles: ['obliques'],
+              sets: 3,
+              reps: '10–12',
+              rest: 60,
+              img: 'https://trainingstation.co.uk/cdn/shop/articles/Tricep-pushdown-movement_ddb8dbd8-566d-4f55-99e0-36c35790234a_1224x.png?v=1739005533',
+              youtubeUrl: '',
+              desc: 'انزل على ركبتك قدام الكيبل العلوي وامسك الحبل جنب راسك، اثني جذعك لتحت واعصر عضلات البطن مع ثبات الحوض.'
+            }
+          ]
+        },
+        {
+          id: 'day7',
+          shortTitle: 'اليوم 7',
+          pillSub: 'راحة',
+          title: 'اليوم 7 — راحة واستشفاء كامل',
+          focus: 'العضلات بتنمو وقت الراحة والنوم! ركّز اليوم على الاستشفاء عشان ترجع أقوى الأسبوع الجاي.',
+          isRestDay: true,
+          exercises: []
+        }
+      ];
+    }
+
+    /**
+     * ============================================================================
+     * 2. INDEXEDDB OFFLINE MEDIA ENGINE (PPLProMediaDB / exerciseMedia)
+     *    Stores Images (compressed Blob), Animated GIFs (raw Blob), Short Videos (raw Blob)
+     *    Manages Object URLs safely to prevent memory leaks.
+     * ============================================================================
+     */
+    const MEDIA_DB_NAME = 'PPLProMediaDB';
+    const MEDIA_DB_VERSION = 1;
+    const MEDIA_STORE_NAME = 'exerciseMedia';
+    const VIDEO_WARNING_BYTES = 25 * 1024 * 1024; // 25MB gentle warning threshold
+
+    let mediaDB = null;
+    let idbAvailable = false;
+    // In-memory cache of Object URLs & metadata: { [exId]: { url, mediaKind, mimeType, size, fileName } }
+    const mediaObjectMap = {};
+
+    function openMediaDB() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) {
+          idbAvailable = false;
+          resolve(null);
+          return;
+        }
+        try {
+          const request = indexedDB.open(MEDIA_DB_NAME, MEDIA_DB_VERSION);
+          request.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains(MEDIA_STORE_NAME)) {
+              db.createObjectStore(MEDIA_STORE_NAME, { keyPath: 'exId' });
+            }
+          };
+          request.onsuccess = (event) => {
+            mediaDB = event.target.result;
+            idbAvailable = true;
+            resolve(mediaDB);
+          };
+          request.onerror = () => {
+            idbAvailable = false;
+            resolve(null);
+          };
+        } catch (err) {
+          idbAvailable = false;
+          resolve(null);
+        }
+      });
+    }
+
+    function setMediaCacheEntry(exId, record) {
+      // Revoke old Object URL to prevent memory leak
+      if (mediaObjectMap[exId] && mediaObjectMap[exId].url) {
+        try { URL.revokeObjectURL(mediaObjectMap[exId].url); } catch (_) {}
+      }
+      if (!record || !record.blob) {
+        delete mediaObjectMap[exId];
+        return null;
+      }
+      const url = URL.createObjectURL(record.blob);
+      mediaObjectMap[exId] = {
+        url,
+        mediaKind: record.mediaKind || detectMediaKindFromMime(record.mimeType, record.fileName),
+        mimeType: record.mimeType || record.blob.type || '',
+        size: record.size || record.blob.size || 0,
+        fileName: record.fileName || ''
+      };
+      return mediaObjectMap[exId];
+    }
+
+    function loadAllMediaFromDB() {
+      return new Promise((resolve) => {
+        if (!mediaDB) { resolve(); return; }
+        try {
+          const tx = mediaDB.transaction(MEDIA_STORE_NAME, 'readonly');
+          const store = tx.objectStore(MEDIA_STORE_NAME);
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const rows = req.result || [];
+            rows.forEach(rec => {
+              if (rec && rec.exId && rec.blob) {
+                setMediaCacheEntry(rec.exId, rec);
+              }
+            });
+            resolve();
+          };
+          req.onerror = () => resolve();
+        } catch (_) {
+          resolve();
+        }
+      });
+    }
+
+    function saveMediaBlobToDB(exId, blob, mediaKind, fileName = '') {
+      const record = {
+        exId,
+        blob,
+        mediaKind,
+        mimeType: blob.type || '',
+        size: blob.size || 0,
+        fileName,
+        updatedAt: Date.now()
+      };
+      // Update live memory cache immediately
+      setMediaCacheEntry(exId, record);
+
+      return new Promise((resolve) => {
+        if (!mediaDB) {
+          resolve(false);
+          return;
+        }
+        try {
+          const tx = mediaDB.transaction(MEDIA_STORE_NAME, 'readwrite');
+          const store = tx.objectStore(MEDIA_STORE_NAME);
+          store.put(record);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+    }
+
+    function deleteMediaFromDB(exId) {
+      setMediaCacheEntry(exId, null);
+      return new Promise((resolve) => {
+        if (!mediaDB) { resolve(true); return; }
+        try {
+          const tx = mediaDB.transaction(MEDIA_STORE_NAME, 'readwrite');
+          tx.objectStore(MEDIA_STORE_NAME).delete(exId);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+    }
+
+    function clearAllMediaFromDB() {
+      Object.keys(mediaObjectMap).forEach(k => setMediaCacheEntry(k, null));
+      return new Promise((resolve) => {
+        if (!mediaDB) { resolve(true); return; }
+        try {
+          const tx = mediaDB.transaction(MEDIA_STORE_NAME, 'readwrite');
+          tx.objectStore(MEDIA_STORE_NAME).clear();
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+    }
+
+    function detectMediaKindFromMime(mimeType = '', fileName = '') {
+      const m = (mimeType || '').toLowerCase();
+      const n = (fileName || '').toLowerCase();
+      if (m === 'image/gif' || /\.gif($|\?)/i.test(n)) return 'gif';
+      if (m.startsWith('video/') || /\.(mp4|webm|mov|m4v|ogv)($|\?)/i.test(n)) return 'video';
+      return 'image';
+    }
+
+    function detectMediaKindFromUrl(url = '') {
+      const u = (url || '').trim().toLowerCase();
+      if (/\.gif($|\?)/i.test(u)) return 'gif';
+      if (/\.(mp4|webm|mov|m4v|ogv)($|\?)/i.test(u)) return 'video';
+      return 'image';
+    }
+
+    /**
+     * Processes an uploaded File:
+     * - GIF: returns raw File Blob WITHOUT canvas compression (animation 100% preserved)
+     * - Video (MP4/WebM/MOV): returns raw File Blob directly (warns gently if >25MB)
+     * - Static Image (JPEG/PNG/WebP): compresses cleanly via canvas (max 900px, quality 0.82) to Blob
+     */
+    function processUploadedMediaFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) {
+          reject(new Error('لم يتم اختيار ملف'));
+          return;
+        }
+        const kind = detectMediaKindFromMime(file.type, file.name);
+
+        // 1. Animated GIF -> preserve raw bytes untouched
+        if (kind === 'gif') {
+          resolve({ blob: file, mediaKind: 'gif', fileName: file.name, warnLargeVideo: false });
+          return;
+        }
+
+        // 2. Short Video -> preserve raw bytes untouched, warn gently if >25MB
+        if (kind === 'video') {
+          const warnLargeVideo = file.size > VIDEO_WARNING_BYTES;
+          resolve({ blob: file, mediaKind: 'video', fileName: file.name, warnLargeVideo });
+          return;
+        }
+
+        // 3. Static Image -> compress via HTML5 Canvas (max 900px width, 0.82 JPEG quality)
+        if (!file.type.startsWith('image/')) {
+          reject(new Error('نوع الملف غير مدعوم. اختر صورة أو GIF أو فيديو MP4/WebM/MOV'));
+          return;
+        }
+
+        const tempUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onerror = () => {
+          URL.revokeObjectURL(tempUrl);
+          reject(new Error('تعذر قراءة الصورة المختارة'));
+        };
+        img.onload = () => {
+          try {
+            let w = img.width;
+            let h = img.height;
+            const maxW = 900;
+            if (w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0b1120';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            URL.revokeObjectURL(tempUrl);
+
+            canvas.toBlob((blob) => {
+              if (!blob) {
+                resolve({ blob: file, mediaKind: 'image', fileName: file.name, warnLargeVideo: false });
+                return;
+              }
+              resolve({ blob, mediaKind: 'image', fileName: file.name, warnLargeVideo: false });
+            }, 'image/jpeg', 0.82);
+          } catch (err) {
+            URL.revokeObjectURL(tempUrl);
+            resolve({ blob: file, mediaKind: 'image', fileName: file.name, warnLargeVideo: false });
+          }
+        };
+        img.src = tempUrl;
+      });
+    }
+
+    function getResolvedMediaForExercise(ex) {
+      // Priority 1: Local offline IndexedDB media blob (Image / GIF / Video)
+      if (mediaObjectMap[ex.id]) {
+        return {
+          source: 'idb',
+          url: mediaObjectMap[ex.id].url,
+          mediaKind: mediaObjectMap[ex.id].mediaKind,
+          size: mediaObjectMap[ex.id].size
+        };
+      }
+      // Priority 2: External or pre-loaded URL
+      if (ex.img && ex.img.trim()) {
+        return {
+          source: 'url',
+          url: ex.img.trim(),
+          mediaKind: detectMediaKindFromUrl(ex.img),
+          size: 0
+        };
+      }
+      return null;
+    }
+
+    function updateMediaStorageUI() {
+      const summaryEl = document.getElementById('media-storage-summary');
+      const barEl = document.getElementById('media-storage-bar');
+      const breakdownEl = document.getElementById('media-storage-breakdown');
+      const statusEl = document.getElementById('idb-status-badge');
+      if (!summaryEl) return;
+
+      const entries = Object.values(mediaObjectMap);
+      let totalBytes = 0;
+      let imgCount = 0;
+      let gifCount = 0;
+      let vidCount = 0;
+
+      entries.forEach(item => {
+        totalBytes += item.size || 0;
+        if (item.mediaKind === 'gif') gifCount++;
+        else if (item.mediaKind === 'video') vidCount++;
+        else imgCount++;
+      });
+
+      const mb = totalBytes / (1024 * 1024);
+      summaryEl.textContent = `${entries.length} ملف • ${mb.toFixed(2)} MB`;
+      // Visual scale out of 250 MB comfort budget
+      const pct = Math.min(100, Math.max(entries.length > 0 ? 5 : 2, (mb / 250) * 100));
+      barEl.style.width = `${pct}%`;
+
+      if (breakdownEl) {
+        breakdownEl.innerHTML = `
+          <span>صور: ${imgCount} • GIF: ${gifCount} • فيديو: ${vidCount}</span>
+          <span id="idb-status-badge" class="${idbAvailable ? 'text-emerald-400' : 'text-amber-400'} font-bold">
+            ${idbAvailable ? '● جاهز أوفلاين' : '● وضع مؤقت'}
+          </span>
+        `;
+      } else if (statusEl) {
+        statusEl.textContent = idbAvailable ? '● جاهز أوفلاين' : '● وضع مؤقت';
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 3. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'ppl_pro_tracker_v4';
+
+    function getTodayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function buildSessionForPlan(plan, existingSession = {}) {
+      const session = {};
+      plan.forEach(day => {
+        if (!day.isRestDay) {
+          session[day.id] = {};
+          (day.exercises || []).forEach(ex => {
+            const count = Math.max(1, Math.min(10, parseInt(ex.sets, 10) || 3));
+            const prev = existingSession?.[day.id]?.[ex.id];
+            if (Array.isArray(prev) && prev.length === count) {
+              session[day.id][ex.id] = prev;
+            } else if (Array.isArray(prev) && prev.length > 0) {
+              session[day.id][ex.id] = Array.from({ length: count }, (_, idx) =>
+                prev[idx] ? { ...prev[idx] } : { weight: '', reps: '', done: false }
+              );
+            } else {
+              session[day.id][ex.id] = Array.from({ length: count }, () => ({
+                weight: '',
+                reps: '',
+                done: false
+              }));
+            }
+          });
+        }
+      });
+      return session;
+    }
+
+    function createDefaultState() {
+      const plan = getDefaultWorkoutPlan();
+      return {
+        activeDayIndex: 0,
+        workoutPlan: plan,
+        currentSession: buildSessionForPlan(plan),
+        lastSessionData: {},
+        exerciseNotes: {},
+        restDayChecklist: { sleep: false, water: false, protein: false, stretch: false },
+        history: [],
+        prs: {},
+        bodyWeights: [{ id: 'init_bw', date: getTodayISO(), weight: 69.0 }],
+        settings: {
+          autoRestTimer: true,
+          soundEnabled: true,
+          vibrationEnabled: true
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        const mergedPlan = Array.isArray(parsed.workoutPlan) && parsed.workoutPlan.length >= 6
+          ? parsed.workoutPlan
+          : def.workoutPlan;
+
+        return {
+          ...def,
+          ...parsed,
+          workoutPlan: mergedPlan,
+          currentSession: buildSessionForPlan(mergedPlan, parsed.currentSession || {}),
+          restDayChecklist: { ...def.restDayChecklist, ...(parsed.restDayChecklist || {}) },
+          settings: { ...def.settings, ...(parsed.settings || {}) }
+        };
+      } catch (e) {
+        console.error('Failed loading state:', e);
+        return createDefaultState();
+      }
+    }
+
+    let appState = loadState();
+    let expandedExercises = {};       // { [exId]: boolean }
+    let anatomyViewOverride = {};     // { [exId]: 'front' | 'back' }
+    let quickMediaTargetExId = null;
+
+    // Pending media state inside the Add/Edit modal
+    let formPendingBlobRecord = null; // { blob, mediaKind, fileName, previewUrl }
+    let formMediaRemoved = false;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('LocalStorage save error:', e);
+        showToast('تعذر حفظ البيانات النصية في المتصفح.', 'error');
+      }
+    }
+
+    function getActiveDay() {
+      return appState.workoutPlan[appState.activeDayIndex] || appState.workoutPlan[0];
+    }
+
+    function getExerciseById(dayId, exId) {
+      const day = appState.workoutPlan.find(d => d.id === dayId);
+      if (!day) return null;
+      return day.exercises.find(e => e.id === exId) || null;
+    }
+
+    /**
+     * ============================================================================
+     * 4. REALISTIC ANATOMICAL SVG ENGINE (FRONT & BACK ATHLETIC PHYSIQUE)
+     * ============================================================================
+     */
+    function getExerciseMuscles(ex) {
+      const preset = MUSCLE_GROUP_PRESETS[ex.muscleGroup] || MUSCLE_GROUP_PRESETS.mid_lower_chest;
+      const primary = Array.isArray(ex.primaryMuscles) && ex.primaryMuscles.length
+        ? ex.primaryMuscles
+        : preset.primary;
+      const secondary = Array.isArray(ex.secondaryMuscles)
+        ? ex.secondaryMuscles
+        : preset.secondary;
+
+      // Determine best default view from primary muscles
+      const backKeys = new Set(['rear_delts', 'traps', 'triceps', 'lats', 'upper_back', 'lower_back', 'glutes', 'hamstrings', 'calves']);
+      const primaryBackCount = primary.filter(m => backKeys.has(m)).length;
+      const defaultView = primaryBackCount >= Math.ceil(primary.length / 2) ? 'back' : (preset.defaultView || 'front');
+      return { preset, primary, secondary, defaultView };
+    }
+
+    function buildAnatomicalSVG(ex, forcedView) {
+      const { primary, secondary, defaultView } = getExerciseMuscles(ex);
+      const view = forcedView || anatomyViewOverride[ex.id] || defaultView;
+      const primarySet = new Set(primary);
+      const secondarySet = new Set(secondary);
+      const uid = `an_${ex.id}_${view}`;
+
+      const styleFor = (muscleKey) => {
+        if (primarySet.has(muscleKey)) {
+          return `fill="url(#${uid}_prim)" stroke="#fca5a5" stroke-width="0.9" filter="url(#${uid}_glow)" class="muscle-primary-glow"`;
+        }
+        if (secondarySet.has(muscleKey)) {
+          return `fill="url(#${uid}_sec)" stroke="#fcd34d" stroke-width="0.7" opacity="0.92"`;
+        }
+        return `fill="url(#${uid}_base)" stroke="#334155" stroke-width="0.65"`;
+      };
+
+      const defs = `
+        <defs>
+          <linearGradient id="${uid}_base" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#31415a"/>
+            <stop offset="55%" stop-color="#1e293b"/>
+            <stop offset="100%" stop-color="#131c31"/>
+          </linearGradient>
+          <linearGradient id="${uid}_prim" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff5e57"/>
+            <stop offset="50%" stop-color="#ef4444"/>
+            <stop offset="100%" stop-color="#dc2626"/>
+          </linearGradient>
+          <linearGradient id="${uid}_sec" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fbbf24"/>
+            <stop offset="100%" stop-color="#d97706"/>
+          </linearGradient>
+          <linearGradient id="${uid}_skin" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1f2c44"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+          <filter id="${uid}_glow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="2.5" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+      `;
+
+      if (view === 'front') {
+        return `
+          <svg viewBox="0 0 180 310" class="w-full h-full max-h-[168px] mx-auto select-none" xmlns="http://www.w3.org/2000/svg">
+            ${defs}
+            <!-- Head, Jaw & Neck -->
+            <path d="M90 10 C80 10 75 18 76 28 C77 36 82 42 90 43 C98 42 103 36 104 28 C105 18 100 10 90 10 Z" fill="url(#${uid}_skin)" stroke="#475569" stroke-width="0.8"/>
+            <path d="M82 41 L80 54 L100 54 L98 41 Z" fill="url(#${uid}_skin)" stroke="#334155" stroke-width="0.7"/>
+            <path d="M83 43 L89 55 M97 43 L91 55" stroke="#475569" stroke-width="0.6" opacity="0.6"/>
+
+            <!-- Upper Trapezius -->
+            <path d="M80 50 L62 58 L78 60 Z" ${styleFor('traps')}/>
+            <path d="M100 50 L118 58 L102 60 Z" ${styleFor('traps')}/>
+
+            <!-- Torso Core Base -->
+            <path d="M58 60 L122 60 L116 128 L112 152 L68 152 L64 128 Z" fill="#0f172a" stroke="#1e293b" stroke-width="0.8"/>
+
+            <!-- Clavicular / Upper Chest -->
+            <path d="M89 60 L64 60 C60 64 60 70 63 74 L89 72 Z" ${styleFor('upper_chest')}/>
+            <path d="M91 60 L116 60 C120 64 120 70 117 74 L91 72 Z" ${styleFor('upper_chest')}/>
+            <!-- Sternal / Mid & Lower Pectorals -->
+            <path d="M89 72 L63 74 C60 82 65 92 77 93 C84 93 88 90 89 86 Z" ${styleFor('chest')}/>
+            <path d="M91 72 L117 74 C120 82 115 92 103 93 C96 93 92 90 91 86 Z" ${styleFor('chest')}/>
+            <!-- Pectoral Muscle Striations -->
+            <path d="M67 77 L86 76 M68 83 L86 81 M113 77 L94 76 M112 83 L94 81" stroke="#ffffff" stroke-width="0.45" opacity="0.22"/>
+
+            <!-- Lateral & Anterior Deltoids -->
+            <path d="M62 58 C51 60 45 70 46 83 C49 88 56 89 61 84 C63 76 64 66 62 58 Z" ${styleFor('side_delts')}/>
+            <path d="M62 60 C56 64 53 74 56 83 C60 84 63 79 64 70 Z" ${styleFor('front_delts')}/>
+            <path d="M118 58 C129 60 135 70 134 83 C131 88 124 89 119 84 C117 76 116 66 118 58 Z" ${styleFor('side_delts')}/>
+            <path d="M118 60 C124 64 127 74 124 83 C120 84 117 79 116 70 Z" ${styleFor('front_delts')}/>
+
+            <!-- Lats Flare visible from front -->
+            <path d="M64 88 C60 98 63 111 68 118 L71 95 Z" ${styleFor('lats')}/>
+            <path d="M116 88 C120 98 117 111 112 118 L109 95 Z" ${styleFor('lats')}/>
+
+            <!-- Biceps Brachii -->
+            <path d="M46 85 C42 96 42 111 47 120 C52 121 57 113 58 101 C59 92 57 87 52 85 Z" ${styleFor('biceps')}/>
+            <path d="M134 85 C138 96 138 111 133 120 C128 121 123 113 122 101 C121 92 123 87 128 85 Z" ${styleFor('biceps')}/>
+            <path d="M50 93 Q49 104 51 114 M130 93 Q131 104 129 114" stroke="#ffffff" stroke-width="0.4" opacity="0.22"/>
+
+            <!-- Forearms & Hands -->
+            <path d="M45 121 C39 133 36 149 36 161 L44 162 C47 151 52 135 54 121 Z" ${styleFor('forearms')}/>
+            <path d="M135 121 C141 133 144 149 144 161 L136 162 C133 151 128 135 126 121 Z" ${styleFor('forearms')}/>
+            <path d="M36 162 C34 170 35 178 39 180 C43 180 45 173 44 162 Z" fill="url(#${uid}_skin)" stroke="#334155" stroke-width="0.6"/>
+            <path d="M144 162 C146 170 145 178 141 180 C137 180 135 173 136 162 Z" fill="url(#${uid}_skin)" stroke="#334155" stroke-width="0.6"/>
+
+            <!-- External Obliques -->
+            <path d="M68 96 L77 98 L77 142 L68 136 C65 122 66 108 68 96 Z" ${styleFor('obliques')}/>
+            <path d="M112 96 L103 98 L103 142 L112 136 C115 122 114 108 112 96 Z" ${styleFor('obliques')}/>
+
+            <!-- Rectus Abdominis (6-pack + Lower Abs) -->
+            <rect x="78" y="95" width="10.5" height="12" rx="3" ${styleFor('abs')}/>
+            <rect x="91.5" y="95" width="10.5" height="12" rx="3" ${styleFor('abs')}/>
+            <rect x="78.5" y="109" width="10" height="12" rx="3" ${styleFor('abs')}/>
+            <rect x="91.5" y="109" width="10" height="12" rx="3" ${styleFor('abs')}/>
+            <rect x="79" y="123" width="9.5" height="12" rx="3" ${styleFor('abs')}/>
+            <rect x="91.5" y="123" width="9.5" height="12" rx="3" ${styleFor('abs')}/>
+            <path d="M80 137 L88.5 137 L88.5 151 L83 149 Z" ${styleFor('abs')}/>
+            <path d="M100 137 L91.5 137 L91.5 151 L97 149 Z" ${styleFor('abs')}/>
+
+            <!-- Pelvis -->
+            <path d="M68 148 L90 164 L112 148 L115 162 L90 174 L65 162 Z" fill="url(#${uid}_skin)" stroke="#334155" stroke-width="0.7"/>
+
+            <!-- Quadriceps (3 Sculpted Heads per Leg) -->
+            <path d="M65 160 C58 178 58 206 64 228 L72 228 C70 206 71 182 74 166 Z" ${styleFor('quads')}/>
+            <path d="M74 166 C71 188 71 210 74 229 L82 229 C84 209 85 186 85 170 Z" ${styleFor('quads')}/>
+            <path d="M85 172 C85 194 84 214 82 229 L87 226 C89 212 90 192 89 175 Z" ${styleFor('quads')}/>
+            <path d="M115 160 C122 178 122 206 116 228 L108 228 C110 206 109 182 106 166 Z" ${styleFor('quads')}/>
+            <path d="M106 166 C109 188 109 210 106 229 L98 229 C96 209 95 186 95 170 Z" ${styleFor('quads')}/>
+            <path d="M95 172 C95 194 96 214 98 229 L93 226 C91 212 90 192 91 175 Z" ${styleFor('quads')}/>
+            <path d="M67 176 L69 216 M78 176 L78 218 M113 176 L111 216 M102 176 L102 218" stroke="#ffffff" stroke-width="0.4" opacity="0.22"/>
+
+            <!-- Knees -->
+            <ellipse cx="75" cy="235" rx="7" ry="6" fill="url(#${uid}_skin)" stroke="#334155" stroke-width="0.7"/>
+            <ellipse cx="105" cy="235" rx="7" ry="6" fill="url(#${uid}_skin)" stroke="#334155" stroke-width="0.7"/>
+
+            <!-- Lower Legs / Calves -->
+            <path d="M68 242 C63 256 64 275 70 293 L78 293 C82 276 83 257 81 242 Z" ${styleFor('calves')}/>
+            <path d="M112 242 C117 256 116 275 110 293 L102 293 C98 276 97 257 99 242 Z" ${styleFor('calves')}/>
+
+            <!-- Feet -->
+            <path d="M68 293 L79 293 L80 304 L62 304 C62 299 65 295 68 293 Z" fill="url(#${uid}_skin)" stroke="#334155" stroke-width="0.7"/>
+            <path d="M112 293 L101 293 L100 304 L118 304 C118 299 115 295 112 293 Z" fill="url(#${uid}_skin)" stroke="#334155" stroke-width="0.7"/>
+          </svg>
+        `;
+      } else {
+        // POSTERIOR (BACK) ANATOMICAL VIEW
+        return `
+          <svg viewBox="0 0 180 310" class="w-full h-full max-h-[168px] mx-auto select-none" xmlns="http://www.w3.org/2000/svg">
+            ${defs}
+            <!-- Head & Neck -->
+            <path d="M90 10 C80 10 75 18 76 28 C77 36 82 41 90 42 C98 41 103 36 104 28 C105 18 100 10 90 10 Z" fill="url(#${uid}_skin)" stroke="#475569" stroke-width="0.8"/>
+            <path d="M81 40 L79 52 L101 52 L99 40 Z" fill="url(#${uid}_skin)" stroke="#334155" stroke-width="0.7"/>
+
+            <!-- Trapezius -->
+            <path d="M90 47 L63 59 L78 86 L90 98 L102 86 L117 59 Z" ${styleFor('traps')}/>
+
+            <!-- Mid & Upper Back (Rhomboids / Infraspinatus) -->
+            <path d="M63 62 L89 72 L89 104 L67 95 Z" ${styleFor('upper_back')}/>
+            <path d="M117 62 L91 72 L91 104 L113 95 Z" ${styleFor('upper_back')}/>
+
+            <!-- Posterior Deltoids -->
+            <path d="M62 58 C50 61 45 71 47 84 C52 88 59 86 64 78 C66 71 66 63 62 58 Z" ${styleFor('rear_delts')}/>
+            <path d="M118 58 C130 61 135 71 133 84 C128 88 121 86 116 78 C114 71 114 63 118 58 Z" ${styleFor('rear_delts')}/>
+
+            <!-- Latissimus Dorsi -->
+            <path d="M64 84 C58 98 61 118 70 134 L88 122 L88 100 Z" ${styleFor('lats')}/>
+            <path d="M116 84 C122 98 119 118 110 134 L92 122 L92 100 Z" ${styleFor('lats')}/>
+            <path d="M65 96 L84 108 M66 108 L85 117 M115 96 L96 108 M114 108 L95 117" stroke="#ffffff" stroke-width="0.4" opacity="0.22"/>
+
+            <!-- Erector Spinae / Lower Back (القطنية) -->
+            <path d="M77 116 L89 116 L89 148 L75 144 C73 135 74 125 77 116 Z" ${styleFor('lower_back')}/>
+            <path d="M103 116 L91 116 L91 148 L105 144 C107 135 106 125 103 116 Z" ${styleFor('lower_back')}/>
+            <line x1="90" y1="54" x2="90" y2="147" stroke="#0b1120" stroke-width="1.2" opacity="0.7"/>
+
+            <!-- Triceps Brachii -->
+            <path d="M47 85 C42 97 42 112 47 122 C53 122 59 113 59 99 C59 91 56 86 47 85 Z" ${styleFor('triceps')}/>
+            <path d="M133 85 C138 97 138 112 133 122 C127 122 121 113 121 99 C121 91 124 86 133 85 Z" ${styleFor('triceps')}/>
+            <path d="M49 93 Q53 105 49 116 M131 93 Q127 105 131 116" stroke="#ffffff" stroke-width="0.45" opacity="0.25"/>
+
+            <!-- Forearms & Hands -->
+            <path d="M45 123 C39 135 36 150 36 162 L44 162 C47 151 52 135 54 123 Z" ${styleFor('forearms')}/>
+            <path d="M135 123 C141 135 144 150 144 162 L136 162 C133 151 128 135 126 123 Z" ${styleFor('forearms')}/>
+            <path d="M36 162 C34 170 35 178 39 180 C43 180 45 173 44 162 Z" fill="url(#${uid}_skin)" stroke="#334155" stroke-width="0.6"/>
+            <path d="M144 162 C146 170 145 178 141 180 C137 180 135 173 136 162 Z" fill="url(#${uid}_skin)" stroke="#334155" stroke-width="0.6"/>
+
+            <!-- Gluteus Maximus -->
+            <path d="M68 145 C61 154 61 171 69 179 C77 183 86 180 89 173 L89 149 Z" ${styleFor('glutes')}/>
+            <path d="M112 145 C119 154 119 171 111 179 C103 183 94 180 91 173 L91 149 Z" ${styleFor('glutes')}/>
+
+            <!-- Hamstrings -->
+            <path d="M64 178 C60 198 61 218 67 232 L76 232 C76 214 76 196 77 181 Z" ${styleFor('hamstrings')}/>
+            <path d="M77 181 C76 198 76 215 77 232 L85 232 C87 215 88 197 87 179 Z" ${styleFor('hamstrings')}/>
+            <path d="M116 178 C120 198 119 218 113 232 L104 232 C104 214 104 196 103 181 Z" ${styleFor('hamstrings')}/>
+            <path d="M103 181 C104 198 104 215 103 232 L95 232 C93 215 92 197 93 179 Z" ${styleFor('hamstrings')}/>
+            <path d="M71 188 L71 224 M81 188 L81 224 M109 188 L109 224 M99 188 L99 224" stroke="#ffffff" stroke-width="0.4" opacity="0.22"/>
+
+            <!-- Back of Knees -->
+            <path d="M67 233 L84 233 L82 243 L68 243 Z" fill="url(#${uid}_skin)" stroke="#334155" stroke-width="0.6"/>
+            <path d="M113 233 L96 233 L98 243 L112 243 Z" fill="url(#${uid}_skin)" stroke="#334155" stroke-width="0.6"/>
+
+            <!-- Gastrocnemius & Soleus Calves -->
+            <path d="M67 244 C61 255 62 270 69 278 L75 276 L75 244 Z" ${styleFor('calves')}/>
+            <path d="M76 244 L76 276 L81 278 C86 270 86 255 82 244 Z" ${styleFor('calves')}/>
+            <path d="M70 278 L80 278 L78 294 L71 294 Z" ${styleFor('calves')}/>
+            <path d="M113 244 C119 255 118 270 111 278 L105 276 L105 244 Z" ${styleFor('calves')}/>
+            <path d="M104 244 L104 276 L99 278 C94 270 94 255 98 244 Z" ${styleFor('calves')}/>
+            <path d="M110 278 L100 278 L102 294 L109 294 Z" ${styleFor('calves')}/>
+
+            <!-- Heels -->
+            <path d="M70 294 L79 294 L80 304 L66 304 Z" fill="url(#${uid}_skin)" stroke="#334155" stroke-width="0.7"/>
+            <path d="M110 294 L101 294 L100 304 L114 304 Z" fill="url(#${uid}_skin)" stroke="#334155" stroke-width="0.7"/>
+          </svg>
+        `;
+      }
+    }
+
+    function toggleAnatomyView(exId, view) {
+      anatomyViewOverride[exId] = view;
+      renderExercises();
+    }
+
+    /**
+     * ============================================================================
+     * 5. QUICK 1-TAP MEDIA UPLOAD (IMAGE / GIF / SHORT VIDEO) & LIGHTBOX
+     * ============================================================================
+     */
+    function triggerQuickMediaUpload(exId) {
+      quickMediaTargetExId = exId;
+      const input = document.getElementById('quick-media-file-input');
+      input.value = '';
+      input.click();
+    }
+
+    async function handleQuickMediaFile(event) {
+      const file = event.target.files?.[0];
+      if (!file || !quickMediaTargetExId) return;
+      const targetId = quickMediaTargetExId;
+      quickMediaTargetExId = null;
+
+      try {
+        showToast('جاري تجهيز وحفظ الوسائط أوفلاين...', 'info');
+        const processed = await processUploadedMediaFile(file);
+        await saveMediaBlobToDB(targetId, processed.blob, processed.mediaKind, processed.fileName);
+
+        // Ensure card shows local media smoothly
+        renderExercises();
+        updateMediaStorageUI();
+
+        if (processed.warnLargeVideo) {
+          showToast('تم حفظ الفيديو ✓ (تنبيه: حجمه أكبر من 25MB — يفضل قصه 5–15 ثانية للأداء الأسرع)', 'info');
+        } else if (processed.mediaKind === 'gif') {
+          showToast('تم حفظ الـ GIF المتحرك بنجاح بدون فقدان الحركة ✓', 'success');
+        } else if (processed.mediaKind === 'video') {
+          showToast('تم حفظ الفيديو القصير بنجاح (يعمل تلقائياً بتكرار صامت) ✓', 'success');
+        } else {
+          showToast('تم حفظ صورة التمرين أوفلاين بنجاح ✓', 'success');
+        }
+      } catch (err) {
+        showToast(err.message || 'حدث خطأ أثناء رفع الملف', 'error');
+      }
+    }
+
+    async function removeExerciseMediaQuick(exId) {
+      await deleteMediaFromDB(exId);
+      const day = getActiveDay();
+      const ex = day.exercises.find(e => e.id === exId);
+      if (ex) {
+        ex.img = '';
+        saveState();
+      }
+      renderExercises();
+      updateMediaStorageUI();
+      showToast('تم حذف وسائط التمرين', 'info');
+    }
+
+    function openMediaLightbox(exId) {
+      const day = getActiveDay();
+      const ex = day.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      const media = getResolvedMediaForExercise(ex);
+      if (!media) return;
+
+      const mediaTag = media.mediaKind === 'video'
+        ? `<video src="${escapeHtml(media.url)}" autoplay loop muted playsinline controls class="w-full max-h-[65vh] rounded-xl bg-black"></video>`
+        : `<img src="${escapeHtml(media.url)}" alt="${escapeHtml(ex.arName)}" class="w-full max-h-[65vh] object-contain" />`;
+
+      const badgeText = media.mediaKind === 'gif'
+        ? 'GIF متحرك'
+        : media.mediaKind === 'video'
+          ? 'فيديو قصير'
+          : 'صورة التمرين';
+
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h3 class="text-sm font-extrabold text-white truncate">${escapeHtml(ex.arName)}</h3>
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold shrink-0">${badgeText}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 truncate" dir="ltr">${escapeHtml(ex.enName)}</p>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-[#0b1120] border border-slate-700 text-slate-400 hover:text-white flex items-center justify-center shrink-0">✕</button>
+          </div>
+          <div class="rounded-2xl overflow-hidden bg-[#0b1120] border border-slate-700 flex items-center justify-center p-1">
+            ${mediaTag}
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="closeModal(); triggerQuickMediaUpload('${ex.id}')"
+              class="col-span-2 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-bold">
+              🎬 تغيير (صورة / GIF / فيديو)
+            </button>
+            <button onclick="closeModal(); removeExerciseMediaQuick('${ex.id}')"
+              class="py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-400 text-xs font-bold">
+              🗑️ حذف
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    /**
+     * ============================================================================
+     * 6. YOUTUBE URL PARSING & SINGLE EXTERNAL YOUTUBE MODAL
+     * ============================================================================
+     */
+    function extractYouTubeId(url) {
+      if (!url || typeof url !== 'string') return null;
+      const clean = url.trim();
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtube\.com\/watch\?.*&v=)([a-zA-Z0-9_-]{11})/,
+        /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/
+      ];
+      for (const regex of patterns) {
+        const match = clean.match(regex);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    function openYouTubeModal(exId) {
+      const day = getActiveDay();
+      const ex = day.exercises.find(e => e.id === exId);
+      if (!ex) return;
+
+      const videoId = extractYouTubeId(ex.youtubeUrl);
+      const searchQuery = encodeURIComponent(`how to do ${ex.enName || ex.arName} proper form`);
+      const shortsQuery = encodeURIComponent(`${ex.enName || ex.arName} exercise form shorts`);
+      const ytSearchUrl = `https://www.youtube.com/results?search_query=${searchQuery}`;
+      const ytShortsUrl = `https://www.youtube.com/results?search_query=${shortsQuery}`;
+
+      let bodyHtml = '';
+      if (videoId) {
+        bodyHtml = `
+          <div class="space-y-3">
+            <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-slate-700 shadow-xl">
+              <iframe
+                src="https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1"
+                title="${escapeHtml(ex.arName)}"
+                class="w-full h-full"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen>
+              </iframe>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <a href="${escapeHtml(ex.youtubeUrl)}" target="_blank" rel="noopener noreferrer"
+                class="flex-1 py-2.5 px-3 rounded-xl bg-red-600/15 border border-red-500/40 text-red-400 text-xs font-bold text-center hover:bg-red-600/25 transition">
+                فتح في تطبيق يوتيوب ↗
+              </a>
+              <button onclick="showEditYouTubeInline()"
+                class="py-2.5 px-3 rounded-xl bg-[#0b1120] border border-slate-700 text-slate-300 text-xs font-bold hover:text-white transition">
+                تغيير الرابط
+              </button>
+            </div>
+
+            <div id="inline-yt-edit-box" class="hidden pt-2 border-t border-slate-800 space-y-2">
+              <input id="inline-yt-url-input" type="url" dir="ltr" value="${escapeHtml(ex.youtubeUrl || '')}"
+                placeholder="https://www.youtube.com/watch?v=... أو Shorts"
+                class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-red-500" />
+              <div class="flex gap-2">
+                <button onclick="saveInlineYouTubeUrl('${ex.id}')"
+                  class="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold">حفظ وتشغيل</button>
+                <button onclick="clearInlineYouTubeUrl('${ex.id}')"
+                  class="py-2 px-3 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">مسح الرابط</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="space-y-3.5">
+            <div class="rounded-2xl bg-[#0b1120] border border-slate-800 p-4 text-center space-y-3">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-500">
+                <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="text-sm font-extrabold text-white">${escapeHtml(ex.arName)}</div>
+                <div class="text-xs text-slate-400" dir="ltr">${escapeHtml(ex.enName)}</div>
+              </div>
+
+              <a href="${ytSearchUrl}" target="_blank" rel="noopener noreferrer"
+                class="w-full py-3.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-red-950/50 active:scale-[0.98] transition">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span>بحث عن شرح التمرين على يوتيوب</span>
+              </a>
+
+              <a href="${ytShortsUrl}" target="_blank" rel="noopener noreferrer"
+                class="w-full py-2.5 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-xs flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                <span>⚡ YouTube Shorts (فيديو قصير سريع)</span>
+              </a>
+            </div>
+
+            <div class="rounded-2xl bg-[#0b1120] border border-slate-800 p-3.5 space-y-2.5">
+              <label class="block text-xs font-bold text-slate-200 leading-relaxed">
+                الصق رابط فيديو يوتيوب مفضل للتمرين عشان يشتغل جوه التطبيق مباشرة في المرات الجاية:
+              </label>
+              <input id="inline-yt-url-input" type="url" dir="ltr"
+                placeholder="https://youtu.be/... أو youtube.com/shorts/..."
+                class="w-full bg-[#131c31] border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500" />
+              <button onclick="saveInlineYouTubeUrl('${ex.id}')"
+                class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs active:scale-[0.98] transition">
+                حفظ الرابط وتشغيل الفيديو هنا
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-red-600 flex items-center justify-center text-white shrink-0">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </span>
+              <h3 class="text-sm font-extrabold text-white truncate">يوتيوب — ${escapeHtml(ex.arName)}</h3>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-[#0b1120] border border-slate-700 text-slate-400 hover:text-white flex items-center justify-center shrink-0">✕</button>
+          </div>
+          ${bodyHtml}
+        </div>
+      `);
+    }
+
+    function showEditYouTubeInline() {
+      const box = document.getElementById('inline-yt-edit-box');
+      if (box) box.classList.toggle('hidden');
+    }
+
+    function saveInlineYouTubeUrl(exId) {
+      const input = document.getElementById('inline-yt-url-input');
+      const rawUrl = (input?.value || '').trim();
+      const vid = extractYouTubeId(rawUrl);
+      if (!vid) {
+        showToast('أدخل رابط يوتيوب صحيح (watch أو youtu.be أو shorts)', 'error');
+        return;
+      }
+      const day = getActiveDay();
+      const ex = day.exercises.find(e => e.id === exId);
+      if (ex) {
+        ex.youtubeUrl = rawUrl;
+        saveState();
+        renderExercises();
+        showToast('تم حفظ رابط الفيديو بنجاح ✓', 'success');
+        openYouTubeModal(exId);
+      }
+    }
+
+    function clearInlineYouTubeUrl(exId) {
+      const day = getActiveDay();
+      const ex = day.exercises.find(e => e.id === exId);
+      if (ex) {
+        ex.youtubeUrl = '';
+        saveState();
+        renderExercises();
+        openYouTubeModal(exId);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. FULL EXERCISE CRUD MODAL (ADD / EDIT / DELETE / REORDER + MEDIA UPLOAD)
+     * ============================================================================
+     */
+    function cleanupFormPendingPreview() {
+      if (formPendingBlobRecord && formPendingBlobRecord.previewUrl) {
+        try { URL.revokeObjectURL(formPendingBlobRecord.previewUrl); } catch (_) {}
+      }
+      formPendingBlobRecord = null;
+      formMediaRemoved = false;
+    }
+
+    function openExerciseFormModal(exId) {
+      const day = getActiveDay();
+      if (day.isRestDay) return;
+      const isEdit = Boolean(exId);
+      const ex = isEdit ? day.exercises.find(e => e.id === exId) : null;
+
+      cleanupFormPendingPreview();
+
+      const existingMedia = ex ? getResolvedMediaForExercise(ex) : null;
+      const muscleInfo = ex ? getExerciseMuscles(ex) : {
+        preset: MUSCLE_GROUP_PRESETS.mid_lower_chest,
+        primary: ['chest'],
+        secondary: ['front_delts', 'triceps']
+      };
+
+      const muscleOptions = Object.entries(MUSCLE_GROUP_PRESETS).map(([key, item]) => `
+        <option value="${key}" ${(ex?.muscleGroup || 'mid_lower_chest') === key ? 'selected' : ''}>${item.label}</option>
+      `).join('');
+
+      const buildPreviewInnerHtml = (mediaObj) => {
+        if (!mediaObj) return '';
+        if (mediaObj.mediaKind === 'video') {
+          return `<video src="${escapeHtml(mediaObj.url)}" autoplay loop muted playsinline controls class="w-full h-full object-cover bg-black"></video>`;
+        }
+        return `<img src="${escapeHtml(mediaObj.url)}" alt="معاينة الوسائط" class="w-full h-full object-cover" />`;
+      };
+
+      const primaryChipsHtml = Object.entries(ANATOMY_LABELS).map(([k, lbl]) => {
+        const checked = muscleInfo.primary.includes(k);
+        return `
+          <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer select-none ${checked ? 'bg-red-500/20 border-red-500/60 text-red-300' : 'bg-[#131c31] border-slate-700 text-slate-400'}">
+            <input type="checkbox" class="form-prim-cb hidden" value="${k}" ${checked ? 'checked' : ''} onchange="syncChipVisual(this, 'primary')" />
+            <span>${lbl}</span>
+          </label>
+        `;
+      }).join('');
+
+      const secondaryChipsHtml = Object.entries(ANATOMY_LABELS).map(([k, lbl]) => {
+        const checked = muscleInfo.secondary.includes(k);
+        return `
+          <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer select-none ${checked ? 'bg-amber-500/20 border-amber-500/60 text-amber-300' : 'bg-[#131c31] border-slate-700 text-slate-400'}">
+            <input type="checkbox" class="form-sec-cb hidden" value="${k}" ${checked ? 'checked' : ''} onchange="syncChipVisual(this, 'secondary')" />
+            <span>${lbl}</span>
+          </label>
+        `;
+      }).join('');
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+            <h3 class="text-base font-black text-white">
+              ${isEdit ? '✏️ تعديل التمرين' : '➕ إضافة تمرين جديد'}
+            </h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-[#0b1120] border border-slate-700 text-slate-400 hover:text-white flex items-center justify-center">✕</button>
+          </div>
+
+          <div class="space-y-3">
+            <!-- Arabic & English Names -->
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">اسم التمرين بالعربي *</label>
+              <input id="form-ar-name" type="text" value="${escapeHtml(ex?.arName || '')}" placeholder="مثال: ضغط صدر عالي بالدامبل"
+                class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">الاسم بالإنجليزي (للبحث في يوتيوب)</label>
+              <input id="form-en-name" type="text" dir="ltr" value="${escapeHtml(ex?.enName || '')}" placeholder="e.g. Incline Dumbbell Press"
+                class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+            </div>
+
+            <!-- Muscle Group Preset (Auto-updates primary & secondary chips) -->
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">المجموعة العضلية الرئيسية</label>
+              <select id="form-muscle-group" onchange="applyMusclePresetToChips(this.value)"
+                class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-semibold text-white focus:outline-none focus:border-emerald-400">
+                ${muscleOptions}
+              </select>
+            </div>
+
+            <!-- Fine-tune Primary & Secondary Muscles (Collapsible) -->
+            <details class="rounded-xl bg-[#0b1120] border border-slate-800 p-2.5">
+              <summary class="text-[11px] font-bold text-cyan-400 cursor-pointer select-none">تخصيص العضلات الأساسية والمساعدة بدقة (اختياري)</summary>
+              <div class="mt-2.5 space-y-2.5">
+                <div>
+                  <div class="text-[10px] font-extrabold text-red-400 mb-1.5">عضلات أساسية (باللون الأحمر):</div>
+                  <div id="form-primary-chips" class="flex flex-wrap gap-1.5">${primaryChipsHtml}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] font-extrabold text-amber-400 mb-1.5">عضلات مساعدة (باللون الأصفر):</div>
+                  <div id="form-secondary-chips" class="flex flex-wrap gap-1.5">${secondaryChipsHtml}</div>
+                </div>
+              </div>
+            </details>
+
+            <!-- Sets, Target Reps, Rest Seconds -->
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">المجموعات</label>
+                <input id="form-sets" type="number" min="1" max="10" inputmode="numeric" value="${ex?.sets || 3}"
+                  class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-2.5 py-2.5 text-sm font-bold text-center text-white focus:outline-none focus:border-emerald-400" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">العدات</label>
+                <input id="form-reps" type="text" value="${escapeHtml(ex?.reps || '10–12')}" placeholder="10–12"
+                  class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-2.5 py-2.5 text-sm font-bold text-center text-white focus:outline-none focus:border-emerald-400" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">الراحة (ث)</label>
+                <input id="form-rest" type="number" min="15" max="300" step="15" inputmode="numeric" value="${ex?.rest || 90}"
+                  class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-2.5 py-2.5 text-sm font-bold text-center text-white focus:outline-none focus:border-emerald-400" />
+              </div>
+            </div>
+
+            <!-- Execution Description -->
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">شرح وطريقة الأداء</label>
+              <textarea id="form-desc" rows="3" placeholder="اكتب أهم نقاط الأداء الصح للتمرين..."
+                class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white leading-relaxed focus:outline-none focus:border-emerald-400">${escapeHtml(ex?.desc || '')}</textarea>
+            </div>
+
+            <!-- Media Section: Image / Animated GIF / Short Video (MP4, WebM, MOV) -->
+            <div class="rounded-2xl bg-[#0b1120] border border-slate-800 p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-emerald-400">صورة / GIF متحرك / فيديو قصير</label>
+                <button type="button" onclick="clearFormMediaPreview()" class="text-[11px] font-bold text-rose-400 hover:text-rose-300">
+                  حذف الوسائط
+                </button>
+              </div>
+
+              <!-- Preview Container -->
+              <div id="form-media-preview-wrap" class="${existingMedia ? '' : 'hidden'} relative w-full h-36 rounded-xl overflow-hidden bg-[#131c31] border border-slate-700">
+                ${buildPreviewInnerHtml(existingMedia)}
+              </div>
+
+              <!-- Upload From Phone Gallery (Images + GIF + MP4/WebM/MOV) -->
+              <label class="w-full py-2.5 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+                <span>رفع صورة أو GIF أو فيديو قصير من التليفون</span>
+                <input
+                  id="form-media-file"
+                  type="file"
+                  accept="image/*,image/gif,video/mp4,video/webm,video/quicktime"
+                  onchange="handleFormMediaUpload(event)"
+                  class="hidden"
+                />
+              </label>
+
+              <!-- Or Paste Direct Image / GIF / Video URL -->
+              <input id="form-img-url" type="url" dir="ltr" value="${existingMedia?.source === 'url' ? escapeHtml(ex?.img || '') : ''}"
+                oninput="handleFormMediaUrlInput(this.value)"
+                placeholder="أو الصق رابط مباشر لصورة / .gif / .mp4"
+                class="w-full bg-[#131c31] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+              <p class="text-[10px] text-slate-500 leading-relaxed">
+                الـ GIF يظل متحركاً كما هو، والفيديو القصير (MP4/WebM/MOV) يعمل تلقائياً بتكرار صامت ويُحفظ أوفلاين في جهازك.
+              </p>
+            </div>
+
+            <!-- YouTube Video URL -->
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">رابط فيديو يوتيوب (اختياري)</label>
+              <input id="form-yt-url" type="url" dir="ltr" value="${escapeHtml(ex?.youtubeUrl || '')}"
+                placeholder="https://youtu.be/... أو youtube.com/shorts/..."
+                class="w-full bg-[#0b1120] border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500" />
+              <p class="text-[10px] text-slate-500 mt-1">لو تركته فاضي، زرار "يوتيوب" الخارجي هيبحث تلقائياً عن شرح التمرين.</p>
+            </div>
+          </div>
+
+          <!-- Save / Cancel -->
+          <div class="grid grid-cols-3 gap-2 pt-2">
+            <button onclick="saveExerciseForm(${isEdit ? `'${ex.id}'` : 'null'})"
+              class="col-span-2 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm active:scale-[0.98] transition">
+              ${isEdit ? 'حفظ التعديلات ✓' : 'إضافة التمرين ✓'}
+            </button>
+            <button onclick="closeModal()"
+              class="py-3 rounded-xl bg-[#0b1120] border border-slate-700 text-slate-300 font-bold text-xs">
+              إلغاء
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function syncChipVisual(cb, type) {
+      const label = cb.parentElement;
+      if (!label) return;
+      if (cb.checked) {
+        label.className = type === 'primary'
+          ? 'inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer select-none bg-red-500/20 border-red-500/60 text-red-300'
+          : 'inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer select-none bg-amber-500/20 border-amber-500/60 text-amber-300';
+      } else {
+        label.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer select-none bg-[#131c31] border-slate-700 text-slate-400';
+      }
+    }
+
+    function applyMusclePresetToChips(groupKey) {
+      const preset = MUSCLE_GROUP_PRESETS[groupKey];
+      if (!preset) return;
+      document.querySelectorAll('.form-prim-cb').forEach(cb => {
+        cb.checked = preset.primary.includes(cb.value);
+        syncChipVisual(cb, 'primary');
+      });
+      document.querySelectorAll('.form-sec-cb').forEach(cb => {
+        cb.checked = preset.secondary.includes(cb.value);
+        syncChipVisual(cb, 'secondary');
+      });
+    }
+
+    async function handleFormMediaUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const processed = await processUploadedMediaFile(file);
+        cleanupFormPendingPreview();
+        const previewUrl = URL.createObjectURL(processed.blob);
+        formPendingBlobRecord = { ...processed, previewUrl };
+        formMediaRemoved = false;
+
+        const urlInput = document.getElementById('form-img-url');
+        if (urlInput) urlInput.value = '';
+
+        const wrap = document.getElementById('form-media-preview-wrap');
+        if (wrap) {
+          wrap.classList.remove('hidden');
+          wrap.innerHTML = processed.mediaKind === 'video'
+            ? `<video src="${previewUrl}" autoplay loop muted playsinline controls class="w-full h-full object-cover bg-black"></video>`
+            : `<img src="${previewUrl}" alt="معاينة" class="w-full h-full object-cover" />`;
+        }
+
+        if (processed.warnLargeVideo) {
+          showToast('تم تجهيز الفيديو (ملاحظة: حجمه أكبر من 25MB، يمكنك حفظه أو استخدام فيديو أقصر)', 'info');
+        } else if (processed.mediaKind === 'gif') {
+          showToast('تم تجهيز الـ GIF المتحرك ✓', 'success');
+        } else if (processed.mediaKind === 'video') {
+          showToast('تم تجهيز الفيديو القصير ✓', 'success');
+        } else {
+          showToast('تم تجهيز الصورة ✓', 'success');
+        }
+      } catch (err) {
+        showToast(err.message || 'تعذر تجهيز الملف', 'error');
+      }
+    }
+
+    function handleFormMediaUrlInput(val) {
+      const trimmed = val.trim();
+      const wrap = document.getElementById('form-media-preview-wrap');
+      if (trimmed) {
+        cleanupFormPendingPreview();
+        formMediaRemoved = false;
+        const kind = detectMediaKindFromUrl(trimmed);
+        if (wrap) {
+          wrap.classList.remove('hidden');
+          wrap.innerHTML = kind === 'video'
+            ? `<video src="${escapeHtml(trimmed)}" autoplay loop muted playsinline controls class="w-full h-full object-cover bg-black"></video>`
+            : `<img src="${escapeHtml(trimmed)}" alt="معاينة" class="w-full h-full object-cover" />`;
+        }
+      } else if (!formPendingBlobRecord) {
+        if (wrap) {
+          wrap.classList.add('hidden');
+          wrap.innerHTML = '';
+        }
+      }
+    }
+
+    function clearFormMediaPreview() {
+      cleanupFormPendingPreview();
+      formMediaRemoved = true;
+      const urlInput = document.getElementById('form-img-url');
+      const fileInput = document.getElementById('form-media-file');
+      const wrap = document.getElementById('form-media-preview-wrap');
+      if (urlInput) urlInput.value = '';
+      if (fileInput) fileInput.value = '';
+      if (wrap) {
+        wrap.classList.add('hidden');
+        wrap.innerHTML = '';
+      }
+    }
+
+    async function saveExerciseForm(exId) {
+      const arName = (document.getElementById('form-ar-name')?.value || '').trim();
+      const enName = (document.getElementById('form-en-name')?.value || '').trim();
+      const muscleGroup = document.getElementById('form-muscle-group')?.value || 'mid_lower_chest';
+      const sets = Math.max(1, Math.min(10, parseInt(document.getElementById('form-sets')?.value, 10) || 3));
+      const reps = (document.getElementById('form-reps')?.value || '10–12').trim() || '10–12';
+      const rest = Math.max(15, Math.min(300, parseInt(document.getElementById('form-rest')?.value, 10) || 90));
+      const desc = (document.getElementById('form-desc')?.value || '').trim();
+      const imgUrlInput = (document.getElementById('form-img-url')?.value || '').trim();
+      const youtubeUrl = (document.getElementById('form-yt-url')?.value || '').trim();
+
+      const primaryMuscles = Array.from(document.querySelectorAll('.form-prim-cb:checked')).map(c => c.value);
+      const secondaryMuscles = Array.from(document.querySelectorAll('.form-sec-cb:checked')).map(c => c.value);
+
+      if (!arName) {
+        showToast('من فضلك اكتب اسم التمرين بالعربي أولاً', 'error');
+        return;
+      }
+
+      const day = getActiveDay();
+      if (!day || day.isRestDay) return;
+
+      const targetId = exId || `custom_${Date.now()}`;
+
+      // Handle IndexedDB media updates cleanly
+      if (formMediaRemoved) {
+        await deleteMediaFromDB(targetId);
+      } else if (formPendingBlobRecord) {
+        await saveMediaBlobToDB(
+          targetId,
+          formPendingBlobRecord.blob,
+          formPendingBlobRecord.mediaKind,
+          formPendingBlobRecord.fileName
+        );
+      } else if (imgUrlInput) {
+        // User explicitly entered a direct URL -> remove any old IDB blob so URL takes precedence
+        await deleteMediaFromDB(targetId);
+      }
+
+      const preset = MUSCLE_GROUP_PRESETS[muscleGroup] || MUSCLE_GROUP_PRESETS.mid_lower_chest;
+      const finalPrimary = primaryMuscles.length ? primaryMuscles : preset.primary;
+
+      if (exId) {
+        const ex = day.exercises.find(e => e.id === exId);
+        if (!ex) return;
+
+        ex.arName = arName;
+        ex.enName = enName || arName;
+        ex.muscleGroup = muscleGroup;
+        ex.primaryMuscles = finalPrimary;
+        ex.secondaryMuscles = secondaryMuscles;
+        ex.sets = sets;
+        ex.reps = reps;
+        ex.rest = rest;
+        ex.desc = desc;
+        ex.youtubeUrl = youtubeUrl;
+
+        if (formMediaRemoved) {
+          ex.img = '';
+        } else if (imgUrlInput) {
+          ex.img = imgUrlInput;
+        }
+
+        // Sync sets array length while preserving entered weights/reps
+        const existingSets = appState.currentSession[day.id]?.[ex.id] || [];
+        appState.currentSession[day.id][ex.id] = Array.from({ length: sets }, (_, i) =>
+          existingSets[i] ? existingSets[i] : { weight: '', reps: '', done: false }
+        );
+        delete anatomyViewOverride[ex.id];
+        showToast('تم حفظ تعديلات التمرين بنجاح ✓', 'success');
+      } else {
+        const newEx = {
+          id: targetId,
+          arName,
+          enName: enName || arName,
+          muscleGroup,
+          primaryMuscles: finalPrimary,
+          secondaryMuscles,
+          sets,
+          reps,
+          rest,
+          desc: desc || 'أدِّ التمرين بمدى حركي كامل وتحكم بطيء في النزول مع التركيز على العضلة المستهدفة.',
+          img: (!formMediaRemoved && !formPendingBlobRecord && imgUrlInput) ? imgUrlInput : '',
+          youtubeUrl
+        };
+        day.exercises.push(newEx);
+        if (!appState.currentSession[day.id]) appState.currentSession[day.id] = {};
+        appState.currentSession[day.id][targetId] = Array.from({ length: sets }, () => ({
+          weight: '',
+          reps: '',
+          done: false
+        }));
+        expandedExercises[targetId] = true;
+        showToast('تم إضافة التمرين الجديد لليوم ✓', 'success');
+      }
+
+      cleanupFormPendingPreview();
+      saveState();
+      closeModal();
+      renderWorkoutTab();
+      updateMediaStorageUI();
+    }
+
+    function confirmDeleteExercise(exId) {
+      const day = getActiveDay();
+      const ex = day.exercises.find(e => e.id === exId);
+      if (!ex) return;
+
+      openModal(`
+        <div class="space-y-4 text-center">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/15 border border-rose-500/35 text-rose-400 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-black text-white">حذف التمرين؟</h3>
+            <p class="text-xs text-slate-400 mt-1">
+              هل أنت متأكد من حذف <span class="text-white font-bold">"${escapeHtml(ex.arName)}"</span> من ${escapeHtml(day.shortTitle)}؟
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button onclick="executeDeleteExercise('${ex.id}')"
+              class="py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs active:scale-95 transition">
+              نعم، احذف التمرين
+            </button>
+            <button onclick="closeModal()"
+              class="py-3 rounded-xl bg-[#0b1120] border border-slate-700 text-slate-300 font-bold text-xs">
+              إلغاء
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function executeDeleteExercise(exId) {
+      const day = getActiveDay();
+      day.exercises = day.exercises.filter(e => e.id !== exId);
+      if (appState.currentSession[day.id]) {
+        delete appState.currentSession[day.id][exId];
+      }
+      await deleteMediaFromDB(exId);
+      saveState();
+      closeModal();
+      renderWorkoutTab();
+      updateMediaStorageUI();
+      showToast('تم حذف التمرين من الجدول', 'info');
+    }
+
+    function moveExercise(exId, direction) {
+      const day = getActiveDay();
+      const idx = day.exercises.findIndex(e => e.id === exId);
+      if (idx === -1) return;
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= day.exercises.length) return;
+      const [item] = day.exercises.splice(idx, 1);
+      day.exercises.splice(targetIdx, 0, item);
+      saveState();
+      renderExercises();
+    }
+
+    // Quick add/remove individual set row directly on card
+    function addSetToExercise(dayId, exId) {
+      const ex = getExerciseById(dayId, exId);
+      if (!ex || (ex.sets || 3) >= 10) return;
+      ex.sets = (ex.sets || 3) + 1;
+      appState.currentSession[dayId][exId].push({ weight: '', reps: '', done: false });
+      saveState();
+      renderExercises();
+      updateDailyProgress();
+    }
+
+    function removeSetFromExercise(dayId, exId) {
+      const ex = getExerciseById(dayId, exId);
+      const setsArr = appState.currentSession?.[dayId]?.[exId];
+      if (!ex || !setsArr || setsArr.length <= 1) return;
+      ex.sets = setsArr.length - 1;
+      setsArr.pop();
+      saveState();
+      renderExercises();
+      updateDailyProgress();
+    }
+
+    /**
+     * ============================================================================
+     * 8. RENDER WORKOUT TAB (DAY PILLS, BANNER/REST CHECKLIST, CARDS & MEDIA)
+     * ============================================================================
+     */
+    function renderWorkoutTab() {
+      renderDaySelector();
+      renderDayBanner();
+      renderExercises();
+      updateDailyProgress();
+    }
+
+    function renderDaySelector() {
+      const container = document.getElementById('day-selector');
+      container.innerHTML = appState.workoutPlan.map((day, idx) => {
+        const active = idx === appState.activeDayIndex;
+        const cls = active
+          ? 'bg-gradient-to-l from-emerald-500 to-cyan-500 text-slate-950 border-transparent shadow-md shadow-emerald-950/50'
+          : 'bg-[#131c31] text-slate-300 border-slate-800 hover:border-slate-700';
+        return `
+          <button onclick="selectDay(${idx})"
+            class="shrink-0 px-3.5 py-2 rounded-2xl border text-center transition active:scale-95 ${cls}">
+            <div class="text-xs font-black leading-tight">${escapeHtml(day.shortTitle)}</div>
+            <div class="text-[10px] font-bold ${active ? 'text-slate-900' : 'text-slate-400'} mt-0.5">${escapeHtml(day.pillSub)}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDay(idx) {
+      appState.activeDayIndex = idx;
+      saveState();
+      renderWorkoutTab();
+    }
+
+    function toggleRestChecklistItem(itemId) {
+      if (!appState.restDayChecklist) appState.restDayChecklist = {};
+      appState.restDayChecklist[itemId] = !appState.restDayChecklist[itemId];
+      saveState();
+      renderDayBanner();
+    }
+
+    function renderDayBanner() {
+      const day = getActiveDay();
+      const banner = document.getElementById('day-banner');
+      const addWrap = document.getElementById('add-exercise-container');
+      const finishWrap = document.getElementById('finish-workout-container');
+
+      if (day.isRestDay) {
+        addWrap.classList.add('hidden');
+        finishWrap.classList.add('hidden');
+        const checklistHtml = RECOVERY_CHECKLIST_ITEMS.map(item => {
+          const checked = Boolean(appState.restDayChecklist?.[item.id]);
+          return `
+            <button type="button" onclick="toggleRestChecklistItem('${item.id}')"
+              class="w-full flex items-center justify-between gap-2.5 p-3 rounded-xl border text-right transition active:scale-[0.99] ${checked ? 'bg-emerald-500/15 border-emerald-500/45' : 'bg-[#0b1120] border-slate-800'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-base shrink-0">${item.icon}</span>
+                <span class="text-xs font-bold ${checked ? 'text-emerald-200 line-through' : 'text-slate-200'}">${item.label}</span>
+              </div>
+              <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black shrink-0 ${checked ? 'bg-emerald-500 text-slate-950' : 'bg-[#131c31] border border-slate-700 text-slate-500'}">
+                ${checked ? '✓' : ''}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        banner.innerHTML = `
+          <div class="space-y-4">
+            <div class="text-center space-y-2">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center justify-center text-2xl">
+                🔋
+              </div>
+              <h2 class="text-base font-black text-white">${escapeHtml(day.title)}</h2>
+              <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(day.focus)}</p>
+            </div>
+            <div class="space-y-2 pt-1">
+              <div class="text-xs font-extrabold text-cyan-400">قائمة الاستشفاء اليومية:</div>
+              ${checklistHtml}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      addWrap.classList.remove('hidden');
+      finishWrap.classList.remove('hidden');
+
+      banner.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="text-sm font-black text-white leading-snug">${escapeHtml(day.title)}</h2>
+            <p class="text-xs text-slate-400 mt-1 leading-relaxed">${escapeHtml(day.focus)}</p>
+          </div>
+          <button onclick="openExerciseFormModal(null)"
+            class="shrink-0 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 text-[11px] font-extrabold active:scale-95 transition">
+            + تمرين
+          </button>
+        </div>
+        <div class="flex items-center gap-3 mt-3 pt-2.5 border-t border-slate-800/90 text-[11px] text-slate-300">
+          <span class="flex items-center gap-1"><strong class="text-emerald-400">${day.exercises.length}</strong> تمارين</span>
+          <span class="text-slate-600">•</span>
+          <span>المعيار: <strong class="text-cyan-400">3 × 10–12</strong></span>
+          <span class="text-slate-600">•</span>
+          <span>المدة: <strong class="text-white">${escapeHtml(day.estDuration || '60 دقيقة')}</strong></span>
+        </div>
+      `;
+    }
+
+    function buildExerciseMediaCardHtml(ex) {
+      const media = getResolvedMediaForExercise(ex);
+
+      if (!media) {
+        return `
+          <div class="w-full h-[172px] rounded-xl bg-[#0b1120] border border-dashed border-slate-700 flex flex-col items-center justify-center p-2.5 text-center gap-2">
+            <div class="w-10 h-10 rounded-xl bg-slate-800/80 text-emerald-400 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <div class="text-[10px] text-slate-400 font-semibold leading-tight">أضف صورة أو GIF أو فيديو قصير</div>
+            <button type="button" onclick="triggerQuickMediaUpload('${ex.id}')"
+              class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[10px] font-extrabold active:scale-95">
+              + رفع وسائط
+            </button>
+          </div>
+        `;
+      }
+
+      if (media.mediaKind === 'video') {
+        return `
+          <div class="relative w-full h-[172px] rounded-xl overflow-hidden bg-black border border-slate-700/80 group">
+            <video
+              src="${escapeHtml(media.url)}"
+              autoplay
+              loop
+              muted
+              playsinline
+              controls
+              class="w-full h-full object-cover"
+            ></video>
+            <!-- Subtle Short Video Badge -->
+            <span class="pointer-events-none absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-violet-600/90 text-white text-[9px] font-black shadow">
+              فيديو قصير
+            </span>
+            <!-- Quick Replace & Expand Buttons -->
+            <div class="absolute top-1.5 left-1.5 flex items-center gap-1">
+              <button type="button" onclick="event.stopPropagation(); openMediaLightbox('${ex.id}')" title="تكبير الفيديو"
+                class="w-6 h-6 rounded-lg bg-black/70 text-slate-100 text-[11px] flex items-center justify-center active:scale-90">
+                ⤢
+              </button>
+              <button type="button" onclick="event.stopPropagation(); triggerQuickMediaUpload('${ex.id}')" title="تغيير الوسائط"
+                class="w-6 h-6 rounded-lg bg-black/70 text-emerald-400 text-[11px] flex items-center justify-center active:scale-90">
+                📷
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Image or Animated GIF
+      const isGif = media.mediaKind === 'gif';
+      return `
+        <div class="relative w-full h-[172px] rounded-xl overflow-hidden bg-[#0b1120] border border-slate-700/80 group">
+          <img
+            src="${escapeHtml(media.url)}"
+            alt="${escapeHtml(ex.arName)}"
+            onclick="openMediaLightbox('${ex.id}')"
+            onerror="handleExerciseImageError(this, '${ex.id}')"
+            class="w-full h-full object-cover cursor-zoom-in transition duration-200 group-hover:scale-105" />
+          ${isGif ? `
+            <span class="pointer-events-none absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-cyan-500/90 text-slate-950 text-[9px] font-black tracking-wide shadow">
+              GIF
+            </span>
+          ` : ''}
+          <button type="button" onclick="event.stopPropagation(); openMediaLightbox('${ex.id}')" title="تكبير"
+            class="absolute top-1.5 left-1.5 w-6 h-6 rounded-lg bg-black/65 text-slate-200 text-xs flex items-center justify-center active:scale-90">
+            ⤢
+          </button>
+          <button type="button" onclick="event.stopPropagation(); triggerQuickMediaUpload('${ex.id}')"
+            class="absolute bottom-1.5 right-1.5 px-2 py-1 rounded-lg bg-black/75 backdrop-blur-sm border border-slate-600/80 text-[10px] font-bold text-white flex items-center gap-1 active:scale-95">
+            <span>📷</span>
+            <span>تغيير</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function handleExerciseImageError(imgEl, exId) {
+      const parent = imgEl.parentElement;
+      if (!parent) return;
+      parent.outerHTML = `
+        <div class="w-full h-[172px] rounded-xl bg-gradient-to-b from-[#131c31] to-[#0b1120] border border-dashed border-slate-700 flex flex-col items-center justify-center p-2.5 text-center gap-1.5">
+          <svg class="w-9 h-9 text-emerald-500/60" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h2v11h-2zm9 0h2v11h-2zM3.5 9h3v6h-3zm14 0h3v6h-3zM8.5 11h7v2h-7z"/>
+          </svg>
+          <div class="text-[10px] text-slate-400 font-semibold leading-tight">الصورة غير متاحة أوفلاين</div>
+          <button type="button" onclick="triggerQuickMediaUpload('${exId}')"
+            class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[10px] font-extrabold active:scale-95">
+            + رفع صورة / GIF / فيديو
+          </button>
+        </div>
+      `;
+    }
+
+    function renderExercises() {
+      const day = getActiveDay();
+      const container = document.getElementById('exercise-list');
+      if (day.isRestDay) {
+        container.innerHTML = '';
+        return;
+      }
+
+      if (!day.exercises || day.exercises.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-[#131c31] border border-slate-800 p-6 text-center space-y-2">
+            <div class="text-2xl">🏋️‍♂️</div>
+            <div class="text-sm font-bold text-white">لا توجد تمارين في هذا اليوم بعد</div>
+            <div class="text-xs text-slate-400">اضغط على "+ إضافة تمرين جديد" بالأسفل لإضافة تمارينك.</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = day.exercises.map((ex, exIndex) => {
+        const setsArr = appState.currentSession?.[day.id]?.[ex.id] || [];
+        const prevSets = appState.lastSessionData?.[ex.id] || [];
+        const completedSets = setsArr.filter(s => s.done).length;
+        const allDone = setsArr.length > 0 && completedSets === setsArr.length;
+        const isExpanded = Boolean(expandedExercises[ex.id]);
+        const { preset, primary, secondary, defaultView } = getExerciseMuscles(ex);
+        const currentView = anatomyViewOverride[ex.id] || defaultView;
+        const noteVal = appState.exerciseNotes?.[ex.id] || '';
+        const hasCustomYT = Boolean(extractYouTubeId(ex.youtubeUrl));
+
+        const primaryNames = primary.map(k => ANATOMY_LABELS[k] || k).join('، ');
+        const secondaryNames = secondary.map(k => ANATOMY_LABELS[k] || k).join('، ');
+
+        // Last session quick summary badge if available
+        const validPrev = prevSets.filter(p => p && (p.weight || p.reps));
+        const lastSessionLine = validPrev.length > 0
+          ? `آخر مرة: ${validPrev.map(p => `${p.weight || 0}×${p.reps || 0}`).join(' | ')}`
+          : '';
+
+        const setRowsHtml = setsArr.map((setObj, sIdx) => {
+          const prev = prevSets[sIdx];
+          const prevText = prev && (prev.weight || prev.reps)
+            ? `${prev.weight || '—'} × ${prev.reps || '—'}`
+            : '—';
+          const rowBg = setObj.done
+            ? 'bg-emerald-500/10 border-emerald-500/35'
+            : 'bg-[#0b1120] border-slate-800';
+
+          return `
+            <div class="grid grid-cols-12 items-center gap-1.5 px-2 py-1.5 rounded-xl border transition ${rowBg}">
+              <div class="col-span-2 text-center">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg text-xs font-black ${setObj.done ? 'bg-emerald-500 text-slate-950' : 'bg-[#131c31] text-slate-300'}">${sIdx + 1}</span>
+              </div>
+              <div class="col-span-3 text-center text-[11px] font-semibold text-slate-400 tabular-nums" dir="ltr">
+                ${escapeHtml(prevText)}
+              </div>
+              <div class="col-span-3">
+                <input type="number" step="0.5" inputmode="decimal" placeholder="كجم"
+                  value="${escapeHtml(setObj.weight)}"
+                  onchange="updateSetValue('${day.id}', '${ex.id}', ${sIdx}, 'weight', this.value)"
+                  class="w-full bg-[#131c31] border border-slate-700/80 rounded-lg py-1.5 px-1 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-400 tabular-nums" />
+              </div>
+              <div class="col-span-2">
+                <input type="number" inputmode="numeric" placeholder="عدة"
+                  value="${escapeHtml(setObj.reps)}"
+                  onchange="updateSetValue('${day.id}', '${ex.id}', ${sIdx}, 'reps', this.value)"
+                  class="w-full bg-[#131c31] border border-slate-700/80 rounded-lg py-1.5 px-1 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-400 tabular-nums" />
+              </div>
+              <div class="col-span-2 flex justify-center">
+                <button type="button" onclick="toggleSetDone('${day.id}', '${ex.id}', ${sIdx})"
+                  aria-label="إتمام المجموعة"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm transition active:scale-90 ${setObj.done ? 'bg-emerald-500 text-slate-950 shadow shadow-emerald-950' : 'bg-[#131c31] border border-slate-700 text-slate-400 hover:text-white'}">
+                  ✓
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="rounded-2xl bg-[#131c31] border ${allDone ? 'border-emerald-500/50' : 'border-slate-800'} p-3.5 shadow-lg transition">
+            <!-- Card Header: Index, Names, Badges, Reorder/Edit/Delete -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <div class="w-7 h-7 rounded-xl ${allDone ? 'bg-emerald-500 text-slate-950' : 'bg-[#0b1120] border border-slate-700 text-emerald-400'} flex items-center justify-center text-xs font-black shrink-0 mt-0.5">
+                  ${allDone ? '✓' : (exIndex + 1)}
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-black text-white leading-snug">${escapeHtml(ex.arName)}</h3>
+                  <p class="text-[11px] text-slate-400 font-semibold truncate" dir="ltr">${escapeHtml(ex.enName)}</p>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-extrabold text-emerald-400">
+                      ${ex.sets} مجموعات × ${escapeHtml(ex.reps)} عدة
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md bg-[#0b1120] border border-slate-700/80 text-[10px] font-bold text-slate-300">
+                      ⏱ ${ex.rest}ث
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md bg-cyan-500/10 border border-cyan-500/25 text-[10px] font-bold text-cyan-300">
+                      ${escapeHtml(preset.label)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Compact Management Buttons (Reorder, Edit, Delete) -->
+              <div class="flex items-center gap-1 shrink-0">
+                <div class="flex flex-col gap-0.5">
+                  <button type="button" onclick="moveExercise('${ex.id}', -1)" ${exIndex === 0 ? 'disabled' : ''} title="تحريك لأعلى"
+                    class="w-6 h-5 rounded bg-[#0b1120] border border-slate-800 text-[10px] text-slate-400 hover:text-white disabled:opacity-25 flex items-center justify-center active:scale-90">▲</button>
+                  <button type="button" onclick="moveExercise('${ex.id}', 1)" ${exIndex === day.exercises.length - 1 ? 'disabled' : ''} title="تحريك لأسفل"
+                    class="w-6 h-5 rounded bg-[#0b1120] border border-slate-800 text-[10px] text-slate-400 hover:text-white disabled:opacity-25 flex items-center justify-center active:scale-90">▼</button>
+                </div>
+                <button type="button" onclick="openExerciseFormModal('${ex.id}')" title="تعديل التمرين"
+                  class="w-8 h-8 rounded-xl bg-[#0b1120] border border-slate-800 hover:border-cyan-500/50 text-slate-300 hover:text-cyan-400 flex items-center justify-center text-xs active:scale-90 transition">
+                  ✏️
+                </button>
+                <button type="button" onclick="confirmDeleteExercise('${ex.id}')" title="حذف التمرين"
+                  class="w-8 h-8 rounded-xl bg-[#0b1120] border border-slate-800 hover:border-rose-500/50 text-slate-400 hover:text-rose-400 flex items-center justify-center text-xs active:scale-90 transition">
+                  🗑️
+                </button>
+              </div>
+            </div>
+
+            <!-- Action Row: Expand "شكل وأداء التمرين" + SINGLE Red YouTube Button Outside -->
+            <div class="mt-3 flex items-center gap-2">
+              <button type="button" onclick="toggleExerciseDetails('${ex.id}')"
+                class="flex-1 py-2 px-3 rounded-xl bg-[#0b1120] hover:bg-slate-900 border ${isExpanded ? 'border-cyan-500/45 text-cyan-300' : 'border-slate-800 text-slate-300'} text-xs font-bold flex items-center justify-between transition">
+                <span class="flex items-center gap-1.5">
+                  <span>🎯</span>
+                  <span>شكل وأداء التمرين</span>
+                </span>
+                <svg class="w-4 h-4 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-cyan-400' : 'text-slate-500'}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+
+              <!-- SINGLE Compact Red YouTube Button (ONLY outside the expandable panel) -->
+              <button type="button" onclick="openYouTubeModal('${ex.id}')"
+                class="shrink-0 py-2 px-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md shadow-red-950/50 active:scale-95 transition">
+                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                </svg>
+                <span>يوتيوب</span>
+                ${hasCustomYT ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ''}
+              </button>
+            </div>
+
+            <!-- Expanded Visuals & Execution Panel (NO duplicate YouTube button inside!) -->
+            ${isExpanded ? `
+              <div class="mt-3 pt-3 border-t border-slate-800/90 space-y-3 animate-fade-slide">
+                <!-- Panel Header (Media Upload & Edit Shortcut — NO YouTube button here) -->
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-extrabold text-slate-300">الدليل البصري والعضلات المستهدفة</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="triggerQuickMediaUpload('${ex.id}')"
+                      class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-extrabold active:scale-95">
+                      🎬 رفع صورة/GIF/فيديو
+                    </button>
+                    <button type="button" onclick="openExerciseFormModal('${ex.id}')"
+                      class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 text-[10px] font-extrabold active:scale-95">
+                      ✏️ تعديل
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Side-by-Side Visuals: Exercise Media (Image/GIF/Video) + Realistic Anatomical SVG -->
+                <div class="grid grid-cols-2 gap-2.5">
+                  <!-- Card 1: Exercise Media (Photo / Animated GIF / Short Video) -->
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between px-0.5">
+                      <span class="text-[10px] font-extrabold text-emerald-400">شكل التمرين</span>
+                      <span class="text-[9px] text-slate-500">صورة / GIF / فيديو</span>
+                    </div>
+                    ${buildExerciseMediaCardHtml(ex)}
+                  </div>
+
+                  <!-- Card 2: Realistic Anatomical Muscle Diagram -->
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between px-0.5">
+                      <span class="text-[10px] font-extrabold text-red-400">العضلة المستهدفة</span>
+                      <div class="inline-flex rounded-md bg-[#0b1120] border border-slate-700 p-0.5">
+                        <button type="button" onclick="toggleAnatomyView('${ex.id}', 'front')"
+                          class="px-1.5 py-0.5 rounded text-[9px] font-bold transition ${currentView === 'front' ? 'bg-red-500 text-white' : 'text-slate-400'}">أمامي</button>
+                        <button type="button" onclick="toggleAnatomyView('${ex.id}', 'back')"
+                          class="px-1.5 py-0.5 rounded text-[9px] font-bold transition ${currentView === 'back' ? 'bg-red-500 text-white' : 'text-slate-400'}">خلفي</button>
+                      </div>
+                    </div>
+                    <div class="h-[172px] rounded-xl bg-gradient-to-b from-[#10182b] to-[#0b1120] border border-slate-700/80 p-1.5 flex flex-col items-center justify-center relative overflow-hidden">
+                      ${buildAnatomicalSVG(ex, currentView)}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Muscle Legend Badges -->
+                <div class="flex flex-wrap items-center gap-2 text-[10px] bg-[#0b1120] border border-slate-800 rounded-xl px-3 py-2">
+                  <span class="inline-flex items-center gap-1 text-slate-200 font-bold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-red-500 to-rose-400"></span>
+                    أساسي: ${escapeHtml(primaryNames)}
+                  </span>
+                  ${secondaryNames ? `
+                    <span class="inline-flex items-center gap-1 text-slate-400 font-semibold">
+                      <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                      مساعد: ${escapeHtml(secondaryNames)}
+                    </span>
+                  ` : ''}
+                </div>
+
+                <!-- Execution Guide -->
+                <div class="rounded-xl bg-[#0b1120] border border-slate-800 p-3">
+                  <div class="text-[11px] font-extrabold text-cyan-400 mb-1">طريقة الأداء الصح:</div>
+                  <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(ex.desc || 'حافظ على أداء بطيء ومنضبط بمدى حركي كامل.')}</p>
+                </div>
+
+                <!-- Auto-Saving Personal Notes -->
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">ملاحظاتك الخاصة (مثال: ارتفاع الكرسي، المسكة المفضلة)</label>
+                  <input type="text" value="${escapeHtml(noteVal)}"
+                    onchange="saveExerciseNote('${ex.id}', this.value)"
+                    placeholder="أضف ملاحظة لنفسك لهذا التمرين..."
+                    class="w-full bg-[#0b1120] border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Set Logging Table -->
+            <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-1.5">
+              ${lastSessionLine ? `
+                <div class="text-[10px] font-bold text-cyan-400/90 px-1 pb-0.5 truncate">${escapeHtml(lastSessionLine)}</div>
+              ` : ''}
+              <div class="grid grid-cols-12 text-[10px] font-bold text-slate-400 px-2 pb-0.5 text-center">
+                <div class="col-span-2">مجموعة</div>
+                <div class="col-span-3">آخر مرة</div>
+                <div class="col-span-3">الوزن (كجم)</div>
+                <div class="col-span-2">العدات</div>
+                <div class="col-span-2">تم</div>
+              </div>
+              ${setRowsHtml}
+
+              <!-- Quick Add / Remove Set Controls -->
+              <div class="flex items-center justify-end gap-2 pt-1">
+                ${setsArr.length > 1 ? `
+                  <button type="button" onclick="removeSetFromExercise('${day.id}', '${ex.id}')"
+                    class="px-2 py-1 rounded-lg bg-[#0b1120] border border-slate-800 text-[10px] font-bold text-slate-400 hover:text-rose-400 active:scale-95">
+                    − حذف مجموعة
+                  </button>
+                ` : ''}
+                ${setsArr.length < 10 ? `
+                  <button type="button" onclick="addSetToExercise('${day.id}', '${ex.id}')"
+                    class="px-2.5 py-1 rounded-lg bg-[#0b1120] border border-slate-800 text-[10px] font-bold text-emerald-400 hover:border-emerald-500/40 active:scale-95">
+                    + إضافة مجموعة
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleExerciseDetails(exId) {
+      expandedExercises[exId] = !expandedExercises[exId];
+      renderExercises();
+    }
+
+    function saveExerciseNote(exId, val) {
+      appState.exerciseNotes[exId] = val.trim();
+      saveState();
+    }
+
+    function updateSetValue(dayId, exId, setIdx, field, val) {
+      if (!appState.currentSession[dayId]?.[exId]?.[setIdx]) return;
+      appState.currentSession[dayId][exId][setIdx][field] = val;
+      saveState();
+    }
+
+    function toggleSetDone(dayId, exId, setIdx) {
+      const setObj = appState.currentSession?.[dayId]?.[exId]?.[setIdx];
+      if (!setObj) return;
+      setObj.done = !setObj.done;
+
+      if (setObj.done && !setObj.reps) {
+        const ex = getExerciseById(dayId, exId);
+        const defaultRep = parseInt((ex?.reps || '10').split(/[–-]/)[0], 10) || 10;
+        setObj.reps = String(defaultRep);
+      }
+
+      saveState();
+      renderExercises();
+      updateDailyProgress();
+
+      if (setObj.done && !stopwatchRunning && stopwatchSeconds === 0) {
+        toggleStopwatch();
+      }
+
+      if (setObj.done && appState.settings.autoRestTimer) {
+        const ex = getExerciseById(dayId, exId);
+        startRestTimer(ex?.rest || 90, ex?.arName || 'وقت الراحة');
+      }
+    }
+
+    function updateDailyProgress() {
+      const day = getActiveDay();
+      const shortTitleEl = document.getElementById('active-day-title-short');
+      const progressTextEl = document.getElementById('progress-text');
+      const fillEl = document.getElementById('progress-bar-fill');
+
+      shortTitleEl.textContent = `${day.shortTitle} — ${day.pillSub}`;
+
+      if (day.isRestDay) {
+        const doneCount = RECOVERY_CHECKLIST_ITEMS.filter(i => appState.restDayChecklist?.[i.id]).length;
+        const pct = Math.round((doneCount / RECOVERY_CHECKLIST_ITEMS.length) * 100);
+        progressTextEl.textContent = `استشفاء: ${doneCount} / ${RECOVERY_CHECKLIST_ITEMS.length} (${pct}%)`;
+        fillEl.style.width = `${pct}%`;
+        return;
+      }
+
+      let total = 0;
+      let done = 0;
+      (day.exercises || []).forEach(ex => {
+        const sets = appState.currentSession?.[day.id]?.[ex.id] || [];
+        total += sets.length;
+        done += sets.filter(s => s.done).length;
+      });
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      progressTextEl.textContent = `${done} / ${total} مجموعة (${pct}%)`;
+      fillEl.style.width = `${pct}%`;
+    }
+
+    /**
+     * ============================================================================
+     * 9. FINISH WORKOUT SESSION (HISTORY, LAST SESSION & PRs)
+     * ============================================================================
+     */
+    function finishWorkoutSession() {
+      const day = getActiveDay();
+      if (day.isRestDay) return;
+
+      let completedSetsCount = 0;
+      let totalVolume = 0;
+      let newPRsCount = 0;
+      const loggedExercises = [];
+
+      day.exercises.forEach(ex => {
+        const sets = appState.currentSession?.[day.id]?.[ex.id] || [];
+        const validSets = sets.filter(s => s.done || s.weight || s.reps);
+        if (validSets.length > 0) {
+          appState.lastSessionData[ex.id] = sets.map(s => ({
+            weight: s.weight,
+            reps: s.reps
+          }));
+
+          let bestWeight = 0;
+          let bestReps = 0;
+          sets.forEach(s => {
+            if (s.done) completedSetsCount++;
+            const w = parseFloat(s.weight) || 0;
+            const r = parseInt(s.reps, 10) || 0;
+            if (w > 0 && r > 0) {
+              totalVolume += w * r;
+              if (w > bestWeight || (w === bestWeight && r > bestReps)) {
+                bestWeight = w;
+                bestReps = r;
+              }
+            }
+          });
+
+          if (bestWeight > 0) {
+            const existingPR = appState.prs[ex.id];
+            if (!existingPR || bestWeight > existingPR.weight || (bestWeight === existingPR.weight && bestReps > existingPR.reps)) {
+              appState.prs[ex.id] = {
+                exId: ex.id,
+                arName: ex.arName,
+                enName: ex.enName,
+                weight: bestWeight,
+                reps: bestReps,
+                date: getTodayISO()
+              };
+              newPRsCount++;
+            }
+          }
+
+          loggedExercises.push({
+            exId: ex.id,
+            arName: ex.arName,
+            sets: sets.map(s => ({ weight: s.weight, reps: s.reps, done: s.done }))
+          });
+        }
+      });
+
+      if (loggedExercises.length === 0) {
+        showToast('سجّل وزن أو أنهِ مجموعة واحدة على الأقل قبل الحفظ!', 'error');
+        return;
+      }
+
+      appState.history.unshift({
+        id: `hist_${Date.now()}`,
+        date: getTodayISO(),
+        dayId: day.id,
+        dayTitle: day.title,
+        durationSec: stopwatchSeconds,
+        completedSets: completedSetsCount,
+        totalVolume: Math.round(totalVolume),
+        exercises: loggedExercises
+      });
+
+      day.exercises.forEach(ex => {
+        appState.currentSession[day.id][ex.id] = Array.from({ length: ex.sets || 3 }, () => ({
+          weight: '',
+          reps: '',
+          done: false
+        }));
+      });
+
+      resetStopwatch();
+      dismissRestTimer();
+      saveState();
+      renderWorkoutTab();
+
+      const prText = newPRsCount > 0 ? ` • 🏆 ${newPRsCount} رقم قياسي جديد!` : '';
+      showToast(`عاش يا بطل! تم حفظ التمرينة (${completedSetsCount} مجموعة${prText})`, 'success');
+    }
+
+    /**
+     * ============================================================================
+     * 10. SMART REST TIMER + WEB AUDIO BEEP + ANDROID VIBRATION + STOPWATCH
+     * ============================================================================
+     */
+    let restTimerInterval = null;
+    let restTotalSeconds = 90;
+    let restRemainingSeconds = 0;
+    let restPaused = false;
+
+    let stopwatchInterval = null;
+    let stopwatchSeconds = 0;
+    let stopwatchRunning = false;
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function toggleStopwatch() {
+      const dot = document.getElementById('stopwatch-dot');
+      if (stopwatchRunning) {
+        clearInterval(stopwatchInterval);
+        stopwatchRunning = false;
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+      } else {
+        stopwatchRunning = true;
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        stopwatchInterval = setInterval(() => {
+          stopwatchSeconds++;
+          document.getElementById('stopwatch-display').textContent = formatMMSS(stopwatchSeconds);
+        }, 1000);
+      }
+    }
+
+    function resetStopwatch() {
+      clearInterval(stopwatchInterval);
+      stopwatchRunning = false;
+      stopwatchSeconds = 0;
+      document.getElementById('stopwatch-display').textContent = '00:00';
+      document.getElementById('stopwatch-dot').className = 'w-2 h-2 rounded-full bg-slate-500';
+    }
+
+    function openQuickTimerMenu() {
+      startRestTimer(90, 'مؤقت راحة سريع');
+    }
+
+    function startRestTimer(seconds, contextLabel = 'وقت الراحة') {
+      clearInterval(restTimerInterval);
+      restTotalSeconds = Math.max(10, seconds);
+      restRemainingSeconds = restTotalSeconds;
+      restPaused = false;
+
+      document.getElementById('rest-timer-bar').classList.remove('hidden');
+      document.getElementById('timer-exercise-context').textContent = contextLabel;
+      document.getElementById('timer-label').textContent = 'وقت الراحة';
+      document.getElementById('timer-pause-btn').innerHTML = '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+      updateRestTimerUI();
+
+      restTimerInterval = setInterval(() => {
+        if (restPaused) return;
+        restRemainingSeconds--;
+        updateRestTimerUI();
+        if (restRemainingSeconds <= 0) {
+          clearInterval(restTimerInterval);
+          triggerRestFinishedAlert();
+        }
+      }, 1000);
+    }
+
+    function adjustRestTimer(delta) {
+      restRemainingSeconds = Math.max(5, restRemainingSeconds + delta);
+      if (restRemainingSeconds > restTotalSeconds) restTotalSeconds = restRemainingSeconds;
+      updateRestTimerUI();
+    }
+
+    function toggleRestTimerPause() {
+      restPaused = !restPaused;
+      const btn = document.getElementById('timer-pause-btn');
+      btn.innerHTML = restPaused
+        ? '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'
+        : '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+    }
+
+    function dismissRestTimer() {
+      clearInterval(restTimerInterval);
+      restRemainingSeconds = 0;
+      document.getElementById('rest-timer-bar').classList.add('hidden');
+    }
+
+    function updateRestTimerUI() {
+      const textEl = document.getElementById('timer-countdown-text');
+      const ringEl = document.getElementById('timer-ring-progress');
+      const cardEl = document.getElementById('rest-timer-card');
+      textEl.textContent = formatMMSS(restRemainingSeconds);
+
+      const circumference = 94.25;
+      const fraction = restTotalSeconds > 0 ? Math.max(0, restRemainingSeconds / restTotalSeconds) : 0;
+      ringEl.style.strokeDashoffset = String(circumference * (1 - fraction));
+
+      if (restRemainingSeconds <= 5 && restRemainingSeconds > 0) {
+        ringEl.setAttribute('stroke', '#10b981');
+        cardEl.classList.remove('border-cyan-500/80');
+        cardEl.classList.add('border-emerald-400');
+      } else {
+        ringEl.setAttribute('stroke', '#06b6d4');
+        cardEl.classList.remove('border-emerald-400');
+        cardEl.classList.add('border-cyan-500/80');
+      }
+    }
+
+    function playBeepTone() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [0, 0.22, 0.44].forEach((delay, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(idx === 2 ? 1046 : 880, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(0.22, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + 0.19);
+        });
+      } catch (e) {
+        console.warn('Web Audio unavailable:', e);
+      }
+    }
+
+    function triggerRestFinishedAlert() {
+      document.getElementById('timer-label').textContent = 'انتهت الراحة! يلا المجموعة الجاية 💪';
+      if (appState.settings.soundEnabled) playBeepTone();
+      if (appState.settings.vibrationEnabled && navigator.vibrate) {
+        navigator.vibrate([220, 120, 220, 120, 350]);
+      }
+      showToast('انتهى وقت الراحة — يلا عالمجموعة اللي بعدها 💪', 'success');
+      setTimeout(() => {
+        if (restRemainingSeconds <= 0) dismissRestTimer();
+      }, 4000);
+    }
+
+    function testAlertFeedback() {
+      playBeepTone();
+      if (navigator.vibrate) navigator.vibrate([180, 100, 180]);
+      showToast('تم تشغيل نغمة التنبيه والاهتزاز بنجاح 🔔', 'info');
+    }
+
+    /**
+     * ============================================================================
+     * 11. PROGRESS TAB (BODY WEIGHT SVG CHART, PRs, WORKOUT HISTORY)
+     * ============================================================================
+     */
+    function renderProgressTab() {
+      document.getElementById('stat-total-workouts').textContent = String(appState.history.length);
+      document.getElementById('stat-total-prs').textContent = String(Object.keys(appState.prs).length);
+
+      const sortedWeights = [...appState.bodyWeights].sort((a, b) => a.date.localeCompare(b.date));
+      const firstW = sortedWeights[0]?.weight ?? 69.0;
+      const latestW = sortedWeights[sortedWeights.length - 1]?.weight ?? 69.0;
+      const delta = +(latestW - firstW).toFixed(1);
+
+      document.getElementById('stat-current-weight').textContent = latestW.toFixed(1);
+      const deltaEl = document.getElementById('stat-weight-delta');
+      if (sortedWeights.length <= 1 || delta === 0) {
+        deltaEl.textContent = `البداية ${firstW.toFixed(1)} كجم`;
+        deltaEl.className = 'text-[10px] text-cyan-400 font-semibold';
+      } else {
+        deltaEl.textContent = `${delta > 0 ? '+' : ''}${delta} كجم عن البداية`;
+        deltaEl.className = `text-[10px] font-bold ${delta > 0 ? 'text-emerald-400' : 'text-amber-400'}`;
+      }
+
+      const bmi = (latestW / (1.79 * 1.79)).toFixed(1);
+      document.getElementById('bmi-badge').textContent = `مؤشر الكتلة (BMI): ${bmi} • هدف الضخامة العضلية`;
+
+      const dateInput = document.getElementById('new-body-weight-date');
+      if (dateInput && !dateInput.value) dateInput.value = getTodayISO();
+
+      renderWeightChart(sortedWeights);
+      renderWeightEntries(sortedWeights);
+      renderPRs();
+      renderHistory();
+    }
+
+    function switchProgressSubTab(sub) {
+      ['weight', 'prs', 'history'].forEach(k => {
+        const panel = document.getElementById(`subtab-${k}`);
+        const btn = document.getElementById(`subtab-btn-${k}`);
+        if (k === sub) {
+          panel.classList.remove('hidden');
+          btn.className = 'py-2 text-xs font-bold rounded-xl transition bg-emerald-500 text-slate-950';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'py-2 text-xs font-bold rounded-xl transition text-slate-300';
+        }
+      });
+    }
+
+    function renderWeightChart(entries) {
+      const container = document.getElementById('weight-chart-container');
+      if (!entries.length) {
+        container.innerHTML = '<div class="text-xs text-slate-500">لا توجد قياسات بعد</div>';
+        return;
+      }
+
+      const w = 340, h = 160, padL = 34, padR = 16, padT = 18, padB = 26;
+      const vals = entries.map(e => e.weight);
+      const minV = Math.floor(Math.min(...vals) - 1);
+      const maxV = Math.ceil(Math.max(...vals) + 1);
+      const spanV = Math.max(2, maxV - minV);
+
+      const xFor = (i) => entries.length === 1
+        ? padL + (w - padL - padR) / 2
+        : padL + (i / (entries.length - 1)) * (w - padL - padR);
+      const yFor = (v) => padT + ((maxV - v) / spanV) * (h - padT - padB);
+
+      const pts = entries.map((e, i) => ({ x: xFor(i), y: yFor(e.weight), ...e }));
+      const polylinePoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const areaPath = pts.length > 1
+        ? `M ${pts[0].x},${h - padB} ` + pts.map(p => `L ${p.x},${p.y}`).join(' ') + ` L ${pts[pts.length - 1].x},${h - padB} Z`
+        : '';
+
+      const gridLines = [minV, Math.round((minV + maxV) / 2), maxV].map(v => {
+        const y = yFor(v);
+        return `
+          <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="1"/>
+          <text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="9" font-weight="700">${v}</text>
+        `;
+      }).join('');
+
+      const dotsHtml = pts.map(p => `
+        <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#10b981" stroke="#0b1120" stroke-width="2"/>
+        <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="800">${p.weight.toFixed(1)}</text>
+      `).join('');
+
+      const dateLabels = pts.length <= 5 ? pts : [pts[0], pts[Math.floor(pts.length / 2)], pts[pts.length - 1]];
+      const xLabelsHtml = dateLabels.map(p => `
+        <text x="${p.x}" y="${h - 6}" text-anchor="middle" fill="#64748b" font-size="8.5">${p.date.slice(5)}</text>
+      `).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
+          <defs>
+            <linearGradient id="bwAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          ${areaPath ? `<path d="${areaPath}" fill="url(#bwAreaGrad)"/>` : ''}
+          ${pts.length > 1 ? `<polyline points="${polylinePoints}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+          ${dotsHtml}
+          ${xLabelsHtml}
+        </svg>
+      `;
+    }
+
+    function renderWeightEntries(sortedWeights) {
+      const container = document.getElementById('weight-entries-list');
+      const reversed = [...sortedWeights].reverse();
+      container.innerHTML = reversed.map(entry => `
+        <div class="flex items-center justify-between bg-[#0b1120] border border-slate-800 rounded-xl px-3 py-2.5">
+          <div>
+            <span class="text-sm font-black text-white tabular-nums">${entry.weight.toFixed(1)} كجم</span>
+            <span class="text-[11px] text-slate-400 mr-2">${escapeHtml(entry.date)}</span>
+          </div>
+          ${appState.bodyWeights.length > 1 ? `
+            <button onclick="deleteBodyWeight('${entry.id}')" class="text-xs text-rose-400 hover:text-rose-300 font-bold px-2 py-1">حذف</button>
+          ` : '<span class="text-[10px] text-emerald-400 font-bold">نقطة البداية</span>'}
+        </div>
+      `).join('');
+    }
+
+    function addBodyWeightEntry() {
+      const val = parseFloat(document.getElementById('new-body-weight')?.value);
+      const date = document.getElementById('new-body-weight-date')?.value || getTodayISO();
+      if (!val || val < 30 || val > 250) {
+        showToast('أدخل وزن صحيح بالكيلوجرام (مثال: 69.5)', 'error');
+        return;
+      }
+      appState.bodyWeights.push({
+        id: `bw_${Date.now()}`,
+        date,
+        weight: Math.round(val * 10) / 10
+      });
+      document.getElementById('new-body-weight').value = '';
+      saveState();
+      renderProgressTab();
+      showToast('تم تسجيل وزنك الجديد ✓', 'success');
+    }
+
+    function deleteBodyWeight(id) {
+      appState.bodyWeights = appState.bodyWeights.filter(w => w.id !== id);
+      saveState();
+      renderProgressTab();
+    }
+
+    function renderPRs() {
+      const container = document.getElementById('prs-list');
+      const query = (document.getElementById('pr-search-input')?.value || '').trim().toLowerCase();
+      const list = Object.values(appState.prs).filter(pr =>
+        !query || pr.arName.toLowerCase().includes(query) || (pr.enName || '').toLowerCase().includes(query)
+      );
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-[#131c31] border border-slate-800 rounded-2xl p-6 text-center space-y-1.5">
+            <div class="text-2xl">🏆</div>
+            <div class="text-sm font-bold text-white">لا توجد أرقام قياسية مسجلة بعد</div>
+            <div class="text-xs text-slate-400">أكمل أول تمرينة واضغط "إنهاء وحفظ التمرينة" لتسجيل أعلى أوزانك تلقائياً.</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(pr => `
+        <div class="bg-[#131c31] border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-white truncate">${escapeHtml(pr.arName)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(pr.date)}</div>
+          </div>
+          <div class="text-left shrink-0 bg-amber-500/15 border border-amber-500/35 rounded-xl px-3 py-1.5">
+            <div class="text-sm font-black text-amber-400 tabular-nums" dir="ltr">${pr.weight} kg × ${pr.reps}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('history-list');
+      if (!appState.history.length) {
+        container.innerHTML = `
+          <div class="bg-[#131c31] border border-slate-800 rounded-2xl p-6 text-center space-y-1.5">
+            <div class="text-2xl">📅</div>
+            <div class="text-sm font-bold text-white">سجل التمارين فارغ حالياً</div>
+            <div class="text-xs text-slate-400">كل تمرينة تحفظها هتظهر هنا بتفاصيل الأوزان والحجم التدريبي.</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = appState.history.map(item => `
+        <div class="bg-[#131c31] border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-black text-emerald-400">${escapeHtml(item.dayTitle)}</h4>
+              <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.date)} • المدة: ${formatMMSS(item.durationSec || 0)}</p>
+            </div>
+            <div class="text-left shrink-0">
+              <div class="text-xs font-extrabold text-white">${item.completedSets} مجموعة</div>
+              <div class="text-[10px] text-cyan-400 font-bold">الحجم: ${(item.totalVolume || 0).toLocaleString()} كجم</div>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+            ${(item.exercises || []).map(ex => `
+              <div class="flex items-center justify-between text-xs gap-2">
+                <span class="text-slate-200 font-semibold truncate">${escapeHtml(ex.arName)}</span>
+                <span class="text-[11px] text-slate-400 tabular-nums shrink-0" dir="ltr">
+                  ${ex.sets.map(s => (s.weight || s.reps) ? `${s.weight || 0}×${s.reps || 0}` : '—').join(' | ')}
+                </span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * ============================================================================
+     * 12. SETTINGS TAB (TOGGLES, MEDIA STORAGE, BACKUP EXPORT/IMPORT, RESET)
+     * ============================================================================
+     */
+    function renderSettingsTab() {
+      const map = [
+        ['toggle-auto-timer', appState.settings.autoRestTimer],
+        ['toggle-sound', appState.settings.soundEnabled],
+        ['toggle-vibration', appState.settings.vibrationEnabled]
+      ];
+      map.forEach(([id, isOn]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.setAttribute('aria-checked', String(isOn));
+        btn.className = `w-12 h-7 rounded-full p-1 transition-colors flex items-center shrink-0 ${isOn ? 'bg-emerald-500 justify-start' : 'bg-slate-700 justify-end'}`;
+      });
+      updateMediaStorageUI();
+    }
+
+    function toggleSetting(key) {
+      appState.settings[key] = !appState.settings[key];
+      saveState();
+      renderSettingsTab();
+    }
+
+    function confirmClearCustomMedia() {
+      const count = Object.keys(mediaObjectMap).length;
+      if (count === 0) {
+        showToast('لا توجد وسائط مرفوعة حالياً لمسحها', 'info');
+        return;
+      }
+      openModal(`
+        <div class="space-y-4 text-center">
+          <h3 class="text-base font-black text-amber-300">مسح الوسائط المرفوعة؟</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            سيتم مسح <strong>${count}</strong> ملف (صور / GIF / فيديو) مرفوعة من جهازك لتفريغ المساحة، مع <strong>الاحتفاظ بكل تمارينك وأوزانك وسجلاتك</strong>.
+          </p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="executeClearCustomMedia()" class="py-3 rounded-xl bg-amber-500 text-slate-950 font-black text-xs">نعم، مسح الوسائط</button>
+            <button onclick="closeModal()" class="py-3 rounded-xl bg-[#0b1120] border border-slate-700 text-slate-300 font-bold text-xs">إلغاء</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function executeClearCustomMedia() {
+      await clearAllMediaFromDB();
+      closeModal();
+      renderWorkoutTab();
+      updateMediaStorageUI();
+      showToast('تم مسح جميع الوسائط المرفوعة وتفريغ المساحة ✓', 'success');
+    }
+
+    function exportBackupJSON() {
+      try {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ppl-pro-backup-${getTodayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('تم تحميل ملف النسخة الاحتياطية (JSON) ✓', 'success');
+      } catch (e) {
+        showToast('تعذر تحميل الملف، جرّب زر "نسخ البيانات"', 'error');
+      }
+    }
+
+    function copyBackupToClipboard() {
+      try {
+        const jsonStr = JSON.stringify(appState);
+        const ta = document.createElement('textarea');
+        ta.value = jsonStr;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('تم نسخ كل بياناتك (JSON) للحافظة ✓', 'success');
+      } catch (e) {
+        showToast('تعذر النسخ التلقائي للحافظة', 'error');
+      }
+    }
+
+    function importBackupFromFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => applyImportedJSON(e.target.result);
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function openPasteImportModal() {
+      openModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+            <h3 class="text-sm font-black text-white">استيراد بيانات من نص JSON</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-xl bg-[#0b1120] border border-slate-700 text-slate-400">✕</button>
+          </div>
+          <textarea id="paste-json-textarea" rows="6" dir="ltr" placeholder='{"workoutPlan": ...}'
+            class="w-full bg-[#0b1120] border border-slate-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-emerald-400"></textarea>
+          <button onclick="applyImportedJSON(document.getElementById('paste-json-textarea').value)"
+            class="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">
+            استيراد واسترجاع البيانات ✓
+          </button>
+        </div>
+      `);
+    }
+
+    function applyImportedJSON(rawText) {
+      try {
+        const parsed = JSON.parse(rawText);
+        if (!parsed || !Array.isArray(parsed.workoutPlan)) {
+          throw new Error('صيغة الملف غير صحيحة');
+        }
+        const def = createDefaultState();
+        appState = {
+          ...def,
+          ...parsed,
+          currentSession: buildSessionForPlan(parsed.workoutPlan, parsed.currentSession || {}),
+          restDayChecklist: { ...def.restDayChecklist, ...(parsed.restDayChecklist || {}) },
+          settings: { ...def.settings, ...(parsed.settings || {}) }
+        };
+        saveState();
+        closeModal();
+        renderWorkoutTab();
+        renderProgressTab();
+        renderSettingsTab();
+        showToast('تم استرجاع النسخة الاحتياطية بنجاح ✓', 'success');
+      } catch (e) {
+        showToast('تأكد من أن ملف أو نص JSON سليم وصحيح', 'error');
+      }
+    }
+
+    function confirmRestoreDefaultPlan() {
+      openModal(`
+        <div class="space-y-4 text-center">
+          <h3 class="text-base font-black text-white">استعادة الجدول الافتراضي؟</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            سيتم إرجاع تمارين الـ 6 أيام للجدول الأصلي (3 مجموعات × 10–12 عدة) مع <strong>الاحتفاظ بسجل تمارينك وأوزانك القياسية ووزن جسمك</strong>.
+          </p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="executeRestoreDefaultPlan()" class="py-3 rounded-xl bg-sky-500 text-slate-950 font-black text-xs">نعم، استعادة</button>
+            <button onclick="closeModal()" class="py-3 rounded-xl bg-[#0b1120] border border-slate-700 text-slate-300 font-bold text-xs">إلغاء</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function executeRestoreDefaultPlan() {
+      const defPlan = getDefaultWorkoutPlan();
+      appState.workoutPlan = defPlan;
+      appState.currentSession = buildSessionForPlan(defPlan);
+      appState.activeDayIndex = 0;
+      saveState();
+      closeModal();
+      renderWorkoutTab();
+      showToast('تم استعادة الجدول الافتراضي بنجاح ✓', 'success');
+    }
+
+    function confirmResetAllData() {
+      openModal(`
+        <div class="space-y-4 text-center">
+          <h3 class="text-base font-black text-rose-400">مسح كل البيانات؟</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            سيتم حذف كل السجلات، الأوزان القياسية، التعديلات، وكل الصور والـ GIFs والفيديوهات المرفوعة والبدء من جديد.
+          </p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="executeResetAllData()" class="py-3 rounded-xl bg-rose-600 text-white font-black text-xs">نعم، امسح الكل</button>
+            <button onclick="closeModal()" class="py-3 rounded-xl bg-[#0b1120] border border-slate-700 text-slate-300 font-bold text-xs">إلغاء</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function executeResetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      await clearAllMediaFromDB();
+      appState = createDefaultState();
+      expandedExercises = {};
+      anatomyViewOverride = {};
+      saveState();
+      closeModal();
+      renderWorkoutTab();
+      renderProgressTab();
+      renderSettingsTab();
+      showToast('تم إعادة ضبط التطبيق بالكامل', 'info');
+    }
+
+    /**
+     * ============================================================================
+     * 13. NAVIGATION, MODAL & TOAST HELPERS
+     * ============================================================================
+     */
+    function switchMainTab(tab) {
+      ['workout', 'progress', 'settings'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        const active = t === tab;
+        sec.classList.toggle('hidden', !active);
+        nav.className = active
+          ? 'flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-400 bg-emerald-500/10 transition'
+          : 'flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition';
+      });
+
+      const progressWrap = document.getElementById('daily-progress-wrapper');
+      progressWrap.classList.toggle('hidden', tab !== 'workout');
+
+      if (tab === 'workout') renderWorkoutTab();
+      if (tab === 'progress') renderProgressTab();
+      if (tab === 'settings') renderSettingsTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModal(innerHtml) {
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = innerHtml;
+      overlay.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      cleanupFormPendingPreview();
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-box');
+      overlay.classList.add('hidden');
+      box.innerHTML = ''; // Stops embedded YouTube or video playback cleanly
+      document.body.style.overflow = '';
+    }
+
+    function handleModalOverlayClick(e) {
+      if (e.target.id === 'modal-overlay') closeModal();
+    }
+
+    let toastTimeout = null;
+    function showToast(message, type = 'success') {
+      const box = document.getElementById('toast-box');
+      const content = document.getElementById('toast-content');
+      const borderClass = type === 'error'
+        ? 'border-rose-500/80 text-rose-200'
+        : type === 'info'
+          ? 'border-cyan-500/80 text-cyan-100'
+          : 'border-emerald-500/80 text-emerald-100';
+      content.className = `bg-[#131c31]/95 backdrop-blur-md border ${borderClass} text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl text-center`;
+      content.textContent = message;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => box.classList.add('hidden'), 3500);
+    }
+
+    /**
+     * ============================================================================
+     * 14. INITIALIZATION (LOAD INDEXEDDB MEDIA THEN RENDER UI)
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', async () => {
+      await openMediaDB();
+      await loadAllMediaFromDB();
+      renderWorkoutTab();
+      renderSettingsTab();
+    });
+  </script>
+</body>
+</html>
